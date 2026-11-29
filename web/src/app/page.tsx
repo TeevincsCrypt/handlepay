@@ -41,7 +41,7 @@ export default function Landing() {
             </div>
 
             {/* product preview — an illustration of the interface, not account data */}
-            <div className="relative" aria-label="Product preview">
+            <div className="relative lg:mb-12" aria-label="Product preview">
               <div className="rounded-[22px] border border-white/10 bg-night-2 p-2 shadow-2xl">
                 <div className="rounded-2xl bg-canvas p-5 text-ink">
                   <p className="text-xs font-medium uppercase tracking-wide text-muted">Send</p>
@@ -58,7 +58,7 @@ export default function Landing() {
                   <div className="mt-5 h-11 rounded-xl bg-ink text-center text-sm font-medium leading-[44px] text-white">Review payment</div>
                 </div>
               </div>
-              <div className="absolute -bottom-8 -left-4 hidden w-72 rounded-2xl border border-line bg-surface p-4 text-ink shadow-[var(--shadow-pop)] sm:block md:-left-10">
+              <div className="absolute -bottom-20 -left-4 hidden w-72 rounded-2xl border border-line bg-surface p-4 text-ink shadow-[var(--shadow-pop)] sm:block md:-left-10">
                 <div className="flex items-center gap-2 text-xs font-medium text-muted">
                   <Sparkles className="size-3.5 text-accent" /> Assistant
                 </div>

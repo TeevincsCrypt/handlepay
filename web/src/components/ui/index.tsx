@@ -1,11 +1,13 @@
 "use client";
 
-import { clsx } from "clsx";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 import Link from "next/link";
 import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
-export const cx = clsx;
+/** clsx + tailwind-merge: later classes win (e.g. a Card with a custom background). */
+export const cx = (...v: ClassValue[]) => twMerge(clsx(v));
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger" | "accent";

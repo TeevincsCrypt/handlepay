@@ -38,7 +38,10 @@ function Assistant() {
       .catch((e) => setTurns([{ id, prompt: "Instruction from Telegram", error: (e as Error).message }]));
   }, [params]);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [turns]);
+  useEffect(() => {
+    // Block body: newer browsers return a Promise from scrollIntoView, which must not leak out of an effect.
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [turns]);
 
   const send = async (text: string) => {
     const prompt = text.trim();
