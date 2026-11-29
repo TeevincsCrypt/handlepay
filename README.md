@@ -111,7 +111,7 @@ Required server variables: `SESSION_SECRET`, `ATTESTER_PRIVATE_KEY` (its address
 
 1. Create a bot with [@BotFather](https://t.me/BotFather); set `TELEGRAM_BOT_TOKEN`, `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`, and a random `TELEGRAM_WEBHOOK_SECRET`.
 2. Deploy the web app to an https URL (`NEXT_PUBLIC_APP_URL`), then `npm run telegram:set-webhook`.
-3. Notifications: schedule `GET /api/cron/telegram-notify` with `Authorization: Bearer $CRON_SECRET` (`web/vercel.json` does this on Vercel; Hobby plans only allow daily crons).
+3. Notifications: `web/vercel.json` runs `GET /api/cron/telegram-notify` once a day (the Vercel Hobby limit). For faster notifications, call it from any external scheduler every few minutes with `Authorization: Bearer $CRON_SECRET` (it only looks at the last ~600 blocks, so a daily run misses older events).
 
 ## AI details
 
