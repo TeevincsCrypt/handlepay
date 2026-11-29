@@ -2,7 +2,7 @@
 
 **Your social identity is your payment address.**
 
-HandlePay lets people send, split and schedule USDC payments using verified **Farcaster** and **Telegram** handles instead of wallet addresses. An **AI assistant (Claude)** turns plain-English instructions into structured, validated payment rules, and **Reactive Network** watches the chain and executes those rules through authenticated callbacks — set it once and forget it.
+HandlePay lets people send, split and schedule USDC payments using verified **Farcaster** and **Telegram** handles instead of wallet addresses. An **AI assistant (powered by Groq)** turns plain-English instructions into structured, validated payment rules, and **Reactive Network** watches the chain and executes those rules through authenticated callbacks — set it once and forget it.
 
 Built for the [Reactive Omni Buildathon 2026](https://dorahacks.io/hackathon/reactive-omni-buildathon/detail) — tracks: **Reactive Meets AI** and **Set It and Forget It**.
 
@@ -15,7 +15,7 @@ Built for the [Reactive Omni Buildathon 2026](https://dorahacks.io/hackathon/rea
 | | |
 |---|---|
 | **Pay by handle** | Type `farcaster:@alice` or `telegram:@alice`. The handle is resolved **on-chain** in `HandleRegistry` to a wallet that was verified for that account. `farcaster:@alice` and `telegram:@alice` are different identities. |
-| **AI assistant** | “Whenever I receive 100 USDC, send 20 USDC to @alice and keep the rest.” → Claude returns a strict JSON instruction → the server resolves handles, checks amounts, percentages, balances and caps → you review a preview → you sign. The AI never holds keys or signs anything. |
+| **AI assistant** | “Whenever I receive 100 USDC, send 20 USDC to @alice and keep the rest.” → the model (via Groq) returns a strict JSON instruction → the server resolves handles, checks amounts, percentages, balances and caps → you review a preview → you sign. The AI never holds keys or signs anything. |
 | **Automatic splits** | “Split every payment I receive 70/20/10 into spending, savings and investments.” Triggered by a real on-chain `PaymentSent` event, detected by Reactive Network, executed by a callback. |
 | **Scheduled payments** | “Pay @designer 50 USDC every month.” Driven by Reactive Network’s native **Cron** events; due-ness is enforced on-chain. |
 | **Telegram bot** | `/link`, `/balance`, `/pay @alice 5`, `/automations`, natural-language instructions and payment notifications. Money actions always open a preview you sign in HandlePay. |
@@ -75,6 +75,8 @@ supabase/    schema.sql
 
 ## Running it
 
+> **Owner checklist:** step-by-step setup (Vercel variables, Supabase, Groq, wallets, deploy, Telegram, Farcaster, submission) is in [`docs/SETUP_GUIDE.md`](./docs/SETUP_GUIDE.md).
+
 ### 1. Contracts
 
 ```bash
@@ -105,7 +107,7 @@ cp .env.example .env.local       # fill in addresses from deploy.sh + secrets
 npm run dev
 ```
 
-Required server variables: `SESSION_SECRET`, `ATTESTER_PRIVATE_KEY` (its address = `VERIFIER_ADDRESS`), `ANTHROPIC_API_KEY`. Recommended: `NEYNAR_API_KEY`, Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, run `supabase/schema.sql`). Without Supabase, local dev stores data in `web/.data/db.json`; production refuses to start without a database.
+Required server variables: `SESSION_SECRET`, `ATTESTER_PRIVATE_KEY` (its address = `VERIFIER_ADDRESS`), `GROQ_API_KEY`. Recommended: `NEYNAR_API_KEY`, Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, run `supabase/schema.sql`). Without Supabase, local dev stores data in `web/.data/db.json`; production refuses to start without a database.
 
 ### 3. Telegram bot
 
@@ -115,7 +117,8 @@ Required server variables: `SESSION_SECRET`, `ATTESTER_PRIVATE_KEY` (its address
 
 ## AI details
 
-- Model: `claude-opus-5-5` via `@anthropic-ai/sdk` `beta.messages.parse` with a Zod structured-output schema, low effort (fast, single-shot parsing), and server-side refusal fallbacks (`fallbacks: "default"`).
+- Provider: [Groq](https://console.groq.com) via `groq-sdk`. Model `openai/gpt-oss-120b` by default (`GROQ_MODEL` to change), low reasoning effort, temperature 0.
+- Output: Groq Structured Outputs (`response_format: json_schema`) generated from the Zod `InstructionSchema`; models without that feature fall back to JSON mode with the schema in the prompt. Every reply is validated with Zod (one corrective retry), then by `plan.ts`, then by the contracts.
 - Context sent to the model: today’s date, USDC balance, linked handles, saved wallet labels and automation names — never keys or secrets.
 - Every instruction is stored (`ai_instructions`) with its validation result and the approving transaction hash.
 

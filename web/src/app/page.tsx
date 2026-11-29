@@ -55,8 +55,8 @@ function SectionHeading({ eyebrow, title, body, center }: { eyebrow: string; tit
 function MarketingNav() {
   return (
     <nav className="relative z-10 mx-auto flex h-20 max-w-6xl items-center justify-between px-4 md:px-8">
-      <Link href="/">
-        <Logo />
+      <Link href="/" aria-label="HandlePay home">
+        <Logo className="h-[68px]" />
       </Link>
       <div className="hidden items-center gap-1 rounded-full border border-white/70 bg-white/70 p-1 text-sm text-ink-2 shadow-[var(--shadow-card)] backdrop-blur md:flex">
         {[
@@ -94,7 +94,7 @@ function HeroPreview() {
       <div className="relative overflow-hidden rounded-t-[28px] border border-white bg-white/95 shadow-[var(--shadow-glow)]">
         <div className="grid min-h-[360px] grid-cols-[180px_1fr] max-md:grid-cols-1">
           <aside className="border-r border-line p-4 text-left max-md:hidden">
-            <Logo className="mb-6" />
+            <Logo className="mb-4 h-14" />
             <div className="space-y-1">
               {nav.map(([Icon, label, active]) => (
                 <div key={label} className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] ${active ? "bg-ink text-white" : "text-muted"}`}>
@@ -215,7 +215,7 @@ function BuiltOn() {
     { icon: <Coins className="size-4" />, name: "USDC", note: "by Circle" },
     { icon: <PlatformMark platform="farcaster" size={16} />, name: "Farcaster", note: "Sign In With Farcaster" },
     { icon: <PlatformMark platform="telegram" size={16} />, name: "Telegram", note: "Bot API" },
-    { icon: <Sparkles className="size-4" />, name: "Claude", note: "by Anthropic" },
+    { icon: <Sparkles className="size-4" />, name: "Groq", note: "fast AI inference" },
   ];
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 md:px-8">
@@ -262,7 +262,7 @@ function HowItWorks() {
     {
       n: "02",
       title: "Tell AI what to do",
-      body: "Describe a payment or a rule. Claude turns it into a structured instruction, HandlePay validates it, and you approve it in your wallet.",
+      body: "Describe a payment or a rule. The AI turns it into a structured instruction, HandlePay validates it, and you approve it in your wallet.",
       tint: "from-[#fdeaf3] to-white",
       art: (
         <div className="space-y-2">
@@ -417,7 +417,7 @@ function ReactiveHub() {
   const right = [
     { icon: <Zap className="size-4" />, label: "Reactive" },
     { icon: <CalendarClock className="size-4" />, label: "Cron" },
-    { icon: <Sparkles className="size-4" />, label: "Claude" },
+    { icon: <Sparkles className="size-4" />, label: "AI assistant" },
     { icon: <Bot className="size-4" />, label: "Telegram bot" },
   ];
   const tile = (t: { icon: React.ReactNode; label: string }, opacity: number, hideSm: boolean) => (
@@ -581,7 +581,7 @@ function Footer() {
   return (
     <footer className="border-t border-line bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted md:px-8">
-        <Logo />
+        <Logo className="h-16" />
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           {links.map(([l, h]) => (
             <a key={l} className="hover:text-ink" href={h} target="_blank" rel="noreferrer">

@@ -12,13 +12,13 @@
     "telegram:set-webhook": "node scripts/telegram-set-webhook.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
     "@farcaster/auth-client": "^0.7.1",
     "@farcaster/auth-kit": "^0.8.2",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",
     "clsx": "^2.1.1",
     "geist": "^1.9.2",
+    "groq-sdk": "^1.6.0",
     "jose": "^6.2.18",
     "lucide-react": "^1.83.0",
     "next": "^15.5.29",

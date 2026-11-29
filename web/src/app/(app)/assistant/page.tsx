@@ -61,7 +61,7 @@ function Assistant() {
     <div className="mx-auto flex max-w-2xl flex-col">
       <div className="mb-6">
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight md:text-[28px]">
-          Assistant <Badge tone="accent">Claude</Badge>
+          Assistant <Badge tone="accent">AI</Badge>
         </h1>
         <p className="mt-1 text-[15px] text-muted">Describe a payment or an automation. You&apos;ll always see a preview — nothing moves until you sign.</p>
       </div>
@@ -69,7 +69,7 @@ function Assistant() {
       {!aiReady && (
         <div className="mb-4">
           <Notice tone="warn" title="AI not configured">
-            Set <code className="font-mono">ANTHROPIC_API_KEY</code> on the server to enable the assistant. You can still use Send and Automations directly.
+            Set <code className="font-mono">GROQ_API_KEY</code> on the server to enable the assistant. You can still use Send and Automations directly.
           </Notice>
         </div>
       )}

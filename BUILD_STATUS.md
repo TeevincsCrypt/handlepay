@@ -10,9 +10,10 @@ _Last updated: 2026-11-29_
 | Reactive integration (subscriptions, ReVM rule mirror, Cron, callbacks) | ✅ Implemented + simulated end-to-end in tests · ⛔ **not yet deployed** |
 | Web app (all pages + API) | ✅ Builds (`next build`), exercised end-to-end against a local chain |
 | UI redesign (lavender fintech system, new landing page) | ✅ Tokens in `web/src/app/globals.css`; landing rebuilt; all app pages re-themed and re-verified in the browser |
-| AI assistant (Claude structured outputs + validation) | ✅ Implemented · ⏳ needs `ANTHROPIC_API_KEY` to run |
+| AI assistant (Groq structured outputs + validation) | ✅ Implemented · ⏳ needs `GROQ_API_KEY` to run |
 | Farcaster identity (SIWF + verified address check) | ✅ Implemented · ⏳ needs `NEYNAR_API_KEY` (optional) + live test |
 | Telegram identity + bot | ✅ Implemented, linking verified via webhook in local E2E · ⏳ needs bot token + public URL |
+| Web app hosting | ✅ Live on Vercel (Root Directory `web`) — env vars in progress, see `docs/SETUP_GUIDE.md` |
 | Testnet deployment, addresses, tx hashes | ⛔ **Blocked** — see below |
 
 ## Completed
@@ -36,7 +37,7 @@ _Last updated: 2026-11-29_
 |---|---|
 | Deploy to Sepolia + Lasna | `DEPLOYER_PRIVATE_KEY` with Sepolia ETH and Lasna lREACT; network access to `ethereum-sepolia-rpc.publicnode.com` and `lasna-rpc.rnk.dev`. The build session’s network policy blocked these hosts (and GitHub / dev.reactive.network). A `handlepay` cloud environment allowing them has been created; start a session on it to deploy. |
 | Verify Reactive constants | Confirm `SEPOLIA_CALLBACK_PROXY`, Lasna faucet and supported-chain list on https://dev.reactive.network/ (docs were unreachable from the build sandbox). Cron topic hashes were verified by computing `keccak256("CronN(uint256)")`. |
-| AI assistant | `ANTHROPIC_API_KEY` |
+| AI assistant | `GROQ_API_KEY` (optional `GROQ_MODEL`) |
 | Farcaster | `NEYNAR_API_KEY` (recommended), public https `NEXT_PUBLIC_APP_URL` matching the SIWF domain |
 | Telegram | `TELEGRAM_BOT_TOKEN`, `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, public https URL |
 | Database (production) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, run `supabase/schema.sql` |

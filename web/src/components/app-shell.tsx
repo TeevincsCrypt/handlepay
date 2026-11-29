@@ -27,8 +27,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="app-wash min-h-dvh">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-3 left-3 hidden w-60 flex-col rounded-[var(--radius-3xl)] border border-line bg-surface px-3 py-5 shadow-[var(--shadow-card)] lg:flex">
-        <Link href="/" className="mb-8 px-3">
-          <Logo />
+        <Link href="/" className="mb-6 px-3" aria-label="HandlePay home">
+          <Logo className="h-[72px]" />
         </Link>
         <nav className="space-y-0.5">
           {NAV.map(({ href, label, icon: Icon }) => (
@@ -53,8 +53,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="lg:pl-[264px]">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between px-4 backdrop-blur-md md:px-8">
-          <Link href="/" className="lg:hidden">
-            <Logo />
+          <Link href="/" className="lg:hidden" aria-label="HandlePay home">
+            <Logo className="h-14" />
           </Link>
           <div className="hidden lg:block" />
           <WalletButton />

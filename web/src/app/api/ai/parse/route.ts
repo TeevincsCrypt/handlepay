@@ -10,7 +10,7 @@ import type { AssistantResult } from "@/lib/actions";
 const Body = z.object({ prompt: z.string().min(1).max(1000) });
 
 /**
- * AI assistant endpoint: natural language → Claude structured instruction → deterministic
+ * AI assistant endpoint: natural language → Groq structured instruction → deterministic
  * validation & on-chain resolution → executable preview. Nothing is executed here.
  */
 export const POST = handler(async (req: Request): Promise<AssistantResult> => {

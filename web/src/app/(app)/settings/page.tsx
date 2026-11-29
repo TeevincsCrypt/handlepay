@@ -233,7 +233,7 @@ function Integrations() {
   const i = s.data.integrations;
   const rows: [string, boolean, string][] = [
     ["Contracts", s.data.contractsDeployed, "NEXT_PUBLIC_*_ADDRESS"],
-    ["AI assistant (Claude)", i.ai, "ANTHROPIC_API_KEY"],
+    ["AI assistant (Groq)", i.ai, "GROQ_API_KEY"],
     ["Identity attester", i.attester, "ATTESTER_PRIVATE_KEY"],
     ["Farcaster profiles (Neynar)", i.neynar, "NEYNAR_API_KEY (optional)"],
     ["Telegram bot", i.telegram, "TELEGRAM_BOT_TOKEN"],

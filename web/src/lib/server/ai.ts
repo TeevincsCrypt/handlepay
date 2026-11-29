@@ -1,6 +1,5 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import Groq from "groq-sdk";
 import { z } from "zod/v4";
 import { env } from "./env";
 import { HttpError } from "./session";
@@ -91,28 +90,91 @@ Rules:
 - requires_approval is true for every action that moves money or changes an automation.
 - Keep explanation short, concrete and friendly; mention amounts, recipients and frequency.`;
 
+/** JSON Schema for the instruction, shared by Groq structured outputs and the JSON-mode prompt. */
+function instructionJsonSchema() {
+  const schema = z.toJSONSchema(InstructionSchema) as Record<string, unknown>;
+  delete schema.$schema;
+  return schema;
+}
+
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
+
+/**
+ * Natural language → structured instruction, using Groq.
+ * 1. Prefer Groq Structured Outputs (json_schema) — enforced by the API on supported models.
+ * 2. If the configured model doesn't support it, fall back to JSON mode with the schema in the prompt.
+ * 3. Always validate with Zod; one corrective retry if the model's JSON doesn't match.
+ * Nothing returned here is executed: plan.ts validates it again and the user signs every action.
+ */
 export async function parseInstruction(prompt: string, context: string): Promise<Instruction> {
-  const client = new Anthropic({ apiKey: env.anthropicKey() });
-  try {
-    const response = await client.beta.messages.parse({
-      model: "claude-opus-5-5",
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low", format: betaZodOutputFormat(InstructionSchema) },
-      system: SYSTEM,
-      messages: [{ role: "user", content: `<context>\n${context}\n</context>\n\n<user_message>\n${prompt}\n</user_message>` }],
+  const groq = new Groq({ apiKey: env.groqKey() });
+  const model = env.groqModel() || DEFAULT_MODEL;
+  const schema = instructionJsonSchema();
+  const reasoning = model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" as const } : {};
+  const user = `<context>\n${context}\n</context>\n\n<user_message>\n${prompt}\n</user_message>`;
+
+  const call = async (mode: "schema" | "json", extra: { role: "user" | "assistant"; content: string }[] = []) => {
+    const res = await groq.chat.completions.create({
+      model,
+      temperature: 0,
+      max_completion_tokens: 2000,
+      ...reasoning,
+      response_format:
+        mode === "schema"
+          ? { type: "json_schema", json_schema: { name: "payment_instruction", schema, strict: false } }
+          : { type: "json_object" },
+      messages: [
+        {
+          role: "system",
+          content: mode === "schema" ? SYSTEM : `${SYSTEM}\n\nRespond with ONE JSON object only, matching this JSON Schema exactly:\n${JSON.stringify(schema)}`,
+        },
+        { role: "user", content: user },
+        ...extra,
+      ],
     });
-    if (response.stop_reason === "refusal") {
-      throw new HttpError(422, "The assistant declined this request. Try rephrasing it as a payment instruction.");
+    return res.choices[0]?.message?.content ?? "";
+  };
+
+  try {
+    let mode: "schema" | "json" = "schema";
+    let raw: string;
+    try {
+      raw = await call("schema");
+    } catch (e) {
+      // Model without json_schema support → JSON mode.
+      if (e instanceof Groq.BadRequestError) {
+        mode = "json";
+        raw = await call("json");
+      } else throw e;
     }
-    if (!response.parsed_output) throw new HttpError(502, "The assistant returned an unreadable instruction. Please try again.");
-    return response.parsed_output;
+    let parsed = safeParse(raw);
+    if (!parsed.ok) {
+      raw = await call(mode, [
+        { role: "assistant", content: raw },
+        { role: "user", content: `That JSON did not match the schema (${parsed.error}). Reply again with only the corrected JSON object.` },
+      ]);
+      parsed = safeParse(raw);
+    }
+    if (!parsed.ok) throw new HttpError(502, "The assistant returned an unreadable instruction. Please rephrase and try again.");
+    return parsed.value;
   } catch (e) {
     if (e instanceof HttpError) throw e;
-    if (e instanceof Anthropic.RateLimitError) throw new HttpError(429, "The assistant is busy right now. Try again in a moment.");
-    if (e instanceof Anthropic.AuthenticationError) throw new HttpError(503, "The AI provider rejected the server's API key.");
-    if (e instanceof Anthropic.APIError) throw new HttpError(502, `AI provider error (${e.status}).`);
+    if (e instanceof Groq.RateLimitError) throw new HttpError(429, "The assistant is busy right now. Try again in a moment.");
+    if (e instanceof Groq.AuthenticationError) throw new HttpError(503, "The AI provider rejected the server's GROQ_API_KEY.");
+    if (e instanceof Groq.NotFoundError) throw new HttpError(503, `Groq model "${model}" is not available. Set GROQ_MODEL to a current model.`);
+    if (e instanceof Groq.APIError) throw new HttpError(502, `AI provider error (${e.status ?? "network"}).`);
     throw e;
   }
+}
+
+function safeParse(raw: string): { ok: true; value: Instruction } | { ok: false; error: string } {
+  let json: unknown;
+  try {
+    // Tolerate a fenced block in JSON mode.
+    json = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/, ""));
+  } catch {
+    return { ok: false, error: "invalid JSON" };
+  }
+  const r = InstructionSchema.safeParse(json);
+  return r.success ? { ok: true, value: r.data } : { ok: false, error: r.error.issues.slice(0, 3).map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
 }

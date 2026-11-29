@@ -20,7 +20,8 @@ export const env = {
     return new TextEncoder().encode(s);
   },
   attesterKey: () => required("ATTESTER_PRIVATE_KEY") as `0x${string}`,
-  anthropicKey: () => required("ANTHROPIC_API_KEY"),
+  groqKey: () => required("GROQ_API_KEY"),
+  groqModel: () => process.env.GROQ_MODEL || undefined,
   neynarKey: () => process.env.NEYNAR_API_KEY || undefined,
   telegramToken: () => required("TELEGRAM_BOT_TOKEN"),
   telegramWebhookSecret: () => required("TELEGRAM_WEBHOOK_SECRET"),
@@ -34,7 +35,7 @@ export const env = {
 /** Which integrations are configured — surfaced honestly in the UI. */
 export function integrationStatus() {
   return {
-    ai: Boolean(process.env.ANTHROPIC_API_KEY),
+    ai: Boolean(process.env.GROQ_API_KEY),
     attester: Boolean(process.env.ATTESTER_PRIVATE_KEY),
     neynar: Boolean(process.env.NEYNAR_API_KEY),
     telegram: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME),

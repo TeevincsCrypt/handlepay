@@ -18,8 +18,8 @@ export default function Onboarding() {
   return (
     <div className="app-wash min-h-dvh">
       <header className="mx-auto flex h-20 max-w-5xl items-center justify-between px-4 md:px-8">
-        <Link href="/">
-          <Logo />
+        <Link href="/" aria-label="HandlePay home">
+          <Logo className="h-16" />
         </Link>
         <WalletButton />
       </header>

@@ -1,21 +1,26 @@
 import { clsx as cx } from "clsx";
+import { H_PATH, WORDMARK_PATH } from "./logo-paths";
 
-/** HandlePay mark: an "H" whose right stroke resolves into a payment dot. */
+const H_TINT = "#a79fff";
+
+/** Compact mark: the brush "H" on a navy tile (favicon, avatars, hub). */
 export function LogoMark({ className, inverted }: { className?: string; inverted?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" className={cx("size-7", className)} aria-hidden>
-      <rect width="32" height="32" rx="10" fill={inverted ? "#ffffff" : "#17134a"} />
-      <path d="M10.5 9v14M21.5 9v8M10.5 16h11" stroke={inverted ? "#17134a" : "#ffffff"} strokeWidth="2.6" strokeLinecap="round" fill="none" />
-      <circle cx="21.5" cy="23" r="2.5" fill="#8b83ff" />
+    <svg viewBox="0 0 64 64" className={cx("size-8", className)} role="img" aria-label="HandlePay">
+      <rect width="64" height="64" rx="16" fill={inverted ? "#ffffff" : "#17134a"} />
+      <g transform="translate(16 11) scale(0.3)">
+        <path d={H_PATH} transform="translate(-88 -24)" fill={inverted ? "#5b4ff0" : H_TINT} />
+      </g>
     </svg>
   );
 }
 
+/** Full logo: hand-lettered "HandlePay" over the brush "H". Height-driven; width follows. */
 export function Logo({ inverted, className }: { inverted?: boolean; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2", className)}>
-      <LogoMark inverted={inverted} />
-      <span className={cx("text-[17px] font-semibold tracking-[-0.02em]", inverted ? "text-white" : "text-ink")}>HandlePay</span>
-    </span>
+    <svg viewBox="37 23 204 144" className={cx("h-12 w-auto", className)} role="img" aria-label="HandlePay">
+      <path d={H_PATH} fill={inverted ? "rgba(167,159,255,0.55)" : H_TINT} />
+      <path d={WORDMARK_PATH} fill={inverted ? "#ffffff" : "#17134a"} />
+    </svg>
   );
 }

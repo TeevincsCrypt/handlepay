@@ -170,7 +170,7 @@ async function preparePay(chatId: number, wallet: Address, args: string[]) {
 }
 
 async function naturalLanguage(chatId: number, wallet: Address, text: string) {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!process.env.GROQ_API_KEY) {
     return void (await sendMessage(chatId, `Natural-language instructions aren't enabled on this server. Use the commands:\n\n${HELP}`));
   }
   const ins = await parseInstruction(text, await assistantContext(wallet));
