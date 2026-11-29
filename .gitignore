@@ -9,3 +9,5 @@ cache/
 .DS_Store
 .vercel
 web/.data/
+web/tsconfig.tsbuildinfo
+web/next-env.d.ts
