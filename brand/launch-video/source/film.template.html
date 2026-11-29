@@ -1,0 +1,206 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Geist;src:url('file:///home/user/handlepay/web/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:GeistMono;src:url('file:///home/user/handlepay/web/node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:Serif;font-style:italic;src:url('file:///tmp/claude-0/video/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#05040f}
+body{font-family:Geist,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+i,.it{font-family:Serif;font-style:italic;font-weight:400;letter-spacing:0}
+#stage{position:absolute;inset:0;overflow:hidden}
+.layer,.scene{position:absolute;inset:0}
+.scene{display:none}
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.w{display:inline-block;will-change:transform,filter,opacity}
+.card{background:#fff;border-radius:28px;box-shadow:0 30px 80px -30px rgba(68,54,214,.45)}
+.cell{position:absolute;border-right:1px solid rgba(255,255,255,.09);border-bottom:1px solid rgba(255,255,255,.09)}
+</style></head><body><div id="stage">
+<div class="layer" id="bgwhite" style="background:#f7f7fd;opacity:0"></div>
+<div class="layer" id="glow"></div>
+
+<!-- S1 -->
+<div class="scene" id="s1"><div class="center" style="font-size:64px;font-weight:500;letter-spacing:-.02em;gap:22px">
+<span class="w" id="s1a">Messages</span><span class="w" id="s1d" style="color:#7d74ff;font-size:40px">•</span><i class="w" id="s1b" style="font-size:72px">became instant.</i></div></div>
+
+<!-- S2 -->
+<div class="scene" id="s2"><div class="center" style="font-size:72px;font-weight:500;letter-spacing:-.02em;gap:20px">
+<i class="w" id="s2a" style="font-size:82px">Payments</i><span class="w" id="s2b">didn’t.</span></div></div>
+
+<!-- S3 -->
+<div class="scene" id="s3"><div class="center" style="flex-direction:column;gap:56px">
+<div id="s3addr" style="font-family:GeistMono;font-size:54px;letter-spacing:.02em;color:#d9d6ff;position:relative;white-space:nowrap"></div>
+<div style="display:flex;gap:40px;font-size:44px;color:#9a96c8"><span class="w" id="s3c1">Copy.</span><span class="w" id="s3c2">Paste.</span><i class="w" id="s3c3" style="font-size:52px;color:#fff">Pray.</i></div></div>
+<div id="s3strike" style="position:absolute;left:50%;top:478px;height:6px;border-radius:3px;background:#7d74ff;transform:translateX(-50%);width:0"></div></div>
+
+<!-- S4 -->
+<div class="scene" id="s4"><div class="center"><div class="w" id="s4t" style="font-size:76px;font-weight:500;letter-spacing:-.03em;color:#cfcdea">So we <i style="font-size:88px;color:#fff">rebuilt</i> it.</div></div></div>
+
+<!-- S5 -->
+<div class="scene" id="s5"><div class="center"><div id="s5h" class="w">__H_WHITE__</div></div></div>
+
+<!-- S6 -->
+<div class="scene" id="s6"><div class="center"><div class="card w" id="s6card" style="width:620px;height:176px;padding:34px 38px;position:relative;color:#17134a">
+<div style="position:absolute;right:30px;top:26px">__H_VIOLET_SMALL__</div>
+<div id="s6a" style="position:absolute;left:38px;top:40px;display:flex;align-items:center;gap:18px">__FC_MARK__<div><div style="font-size:36px;font-weight:600;letter-spacing:-.02em">farcaster:@alice</div><div style="font-size:22px;color:#12935f;font-weight:500;margin-top:4px">✓ Verified wallet</div></div></div>
+<div id="s6b" style="position:absolute;left:38px;top:44px;opacity:0"><div style="font-size:22px;color:#6a6890">Pay @alice</div><div style="font-size:56px;font-weight:650;letter-spacing:-.03em;color:#5b4ff0;margin-top:2px">25.00 <span style="font-size:24px;color:#6a6890;font-weight:500">USDC</span></div></div>
+</div></div></div>
+
+<!-- S7 -->
+<div class="scene" id="s7"><div id="s7grid" class="layer"></div></div>
+
+<!-- S8 -->
+<div class="scene" id="s8"><div class="center" style="flex-direction:column;gap:60px;color:#5b4ff0">
+<div style="display:flex;align-items:baseline;gap:26px;white-space:nowrap"><span class="w" id="s8a" style="font-size:120px;font-weight:600;letter-spacing:-.04em">Tell AI</span><span class="w" id="s8b" style="font-size:120px;font-weight:600;letter-spacing:-.04em">&amp; <i style="font-size:136px">forget it.</i></span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:20px">
+<div class="w" id="s8bubble" style="background:#17134a;color:#fff;border-radius:30px 30px 8px 30px;padding:22px 32px;font-size:32px;min-height:84px;min-width:200px"></div>
+<div class="w" id="s8chip" style="display:flex;gap:12px;font-size:22px;font-weight:500;color:#17134a">
+<span style="background:#e2f6ec;color:#12935f;border-radius:999px;padding:10px 18px">✓ Split rule</span><span style="background:#eeedff;border-radius:999px;padding:10px 18px">Trigger ≥ 100 USDC</span><span style="background:#eeedff;border-radius:999px;padding:10px 18px">20 USDC → @alice</span><span style="background:#eeedff;border-radius:999px;padding:10px 18px">You sign</span></div>
+</div></div></div>
+
+<!-- S9 -->
+<div class="scene" id="s9">
+<div style="position:absolute;left:190px;top:300px;width:2px;height:480px;background:rgba(255,255,255,.14)"><div id="s9prog" style="width:2px;background:#7d74ff;height:0"></div></div>
+<div id="s9dot1" style="position:absolute;left:184px;top:330px;width:14px;height:14px;border-radius:50%;background:#7d74ff"></div>
+<div id="s9dot2" style="position:absolute;left:184px;top:560px;width:14px;height:14px;border-radius:50%;background:#7d74ff"></div>
+<div class="w" id="s9a" style="position:absolute;left:240px;top:300px;font-size:68px;font-weight:500;letter-spacing:-.03em;line-height:1.1">Get paid by<br><i style="font-size:78px">handle.</i></div>
+<div class="w" id="s9b" style="position:absolute;left:240px;top:530px;font-size:68px;font-weight:500;letter-spacing:-.03em;line-height:1.1">Split it<br><i style="font-size:78px">automatically.</i></div>
+<div class="w" id="s9cap" style="position:absolute;left:244px;top:760px;font-size:24px;color:#9a96c8">Executed on-chain by Reactive Network</div>
+<div id="s9cards"></div></div>
+
+<!-- S10 -->
+<div class="scene" id="s10"><div id="s10objs" class="layer"></div><div class="center"><div id="s10txt" style="position:relative;font-size:96px;font-weight:500;letter-spacing:-.03em;white-space:nowrap"></div></div></div>
+
+<!-- S11 -->
+<div class="scene" id="s11"><div class="center" style="flex-direction:column;gap:36px">
+<div style="display:flex;align-items:center;gap:30px"><div id="s11h" class="w">__H_WHITE_MED__</div><div id="s11word" style="font-size:112px;font-weight:600;letter-spacing:-.04em;display:flex"></div></div>
+<div class="w" id="s11tag" style="font-size:30px;color:#b7b3e6">Your social identity is your <i style="font-size:36px;color:#fff">payment address.</i></div></div></div>
+
+<!-- S12 -->
+<div class="scene" id="s12"><div class="center" style="flex-direction:column;gap:26px">
+<i class="w" id="s12a" style="font-size:96px">Now live.</i>
+<div class="w" id="s12b" style="font-size:26px;color:#9a96c8;letter-spacing:.01em">Farcaster · Telegram · USDC · Powered by Reactive Network</div></div></div>
+
+<div class="layer" id="flash" style="background:#fff;opacity:0;pointer-events:none"></div>
+<div class="layer" id="fade" style="background:#000;opacity:1;pointer-events:none"></div>
+</div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const E={out:t=>1-Math.pow(1-t,3),io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,expo:t=>t>=1?1:1-Math.pow(2,-10*t),back:t=>{const c=1.5;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
+const $=id=>document.getElementById(id);
+const lerp=(a,b,p)=>a+(b-a)*p;
+function rnd(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function rev(el,p,{y=26,blur=16,scale=1}={}){p=clamp(p);el.style.opacity=p;el.style.filter=`blur(${(1-p)*blur}px)`;el.style.transform=`translateY(${(1-p)*y}px) scale(${lerp(scale,1,p)})`}
+function out(el,p,{blur=16,y=-10}={}){if(p<=0)return;const o=parseFloat(el.style.opacity||1);el.style.opacity=o*(1-p);el.style.filter=`blur(${p*blur}px)`;el.style.transform=(el.style.transform||'')+` translateY(${p*y}px)`}
+const SC=[['s1',0,2.8],['s2',2.8,5.0],['s3',5.0,7.4],['s4',7.4,9.4],['s5',9.4,11.2],['s6',11.2,13.4],['s7',13.4,16.4],['s8',16.4,19.6],['s9',19.6,22.8],['s10',22.8,25.6],['s11',25.6,28.4],['s12',28.4,30.5]];
+
+// ---------- build static content
+const ADDR='0x8b3a7c19e4d2f0a6b5c3e1d97f04a2c6b8e1f41c2';
+const HEX='0123456789abcdef';
+const ICONS={fc:`__FC_SVG__`,tg:`__TG_SVG__`,h:`__H_VIOLET_ICON__`};
+// S7 grid
+(function(){const g=$('s7grid');const W=1920+320,cw=320,ch=270;let html='';
+ for(let r=0;r<4;r++)for(let c=0;c<8;c++)html+=`<div class="cell" style="left:${c*cw}px;top:${r*ch}px;width:${cw}px;height:${ch}px"></div>`;
+ const items=[
+  [1,0,`<div style="width:150px;height:150px;border-radius:40px;background:#7c65c1;display:grid;place-items:center">${ICONS.fc.replace('SIZE','92')}</div>`],
+  [6,0,`<div style="font-family:GeistMono;font-size:30px;color:#9a91ff">+100.00 USDC</div>`],
+  [0,2,`<div style="width:150px;height:150px;border-radius:50%;background:#2aa3df;display:grid;place-items:center">${ICONS.tg.replace('SIZE','86')}</div>`],
+  [6,2,`<div style="width:220px"><div style="display:flex;height:16px;border-radius:9px;overflow:hidden"><span style="width:70%;background:#fff"></span><span style="width:20%;background:#7d74ff"></span><span style="width:10%;background:#c7c3ff"></span></div><div style="margin-top:12px;font-size:18px;color:#9a96c8;display:flex;justify-content:space-between"><span>70%</span><span>20%</span><span>10%</span></div></div>`],
+  [2,3,`<div style="width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff 0%,#8f86ff 35%,#3a2fb8 75%);box-shadow:0 20px 60px -10px rgba(91,79,240,.8);display:grid;place-items:center;font-size:56px;font-weight:700;color:#fff">$</div>`],
+  [4,0,`<div style="font-size:20px;color:#9a96c8;text-align:center">telegram:@bob<br><span style="font-size:34px;color:#fff;font-weight:600">→ @alice</span></div>`],
+  [5,3,`<div>${ICONS.h.replace('SIZE','70')}</div>`],
+  [1,3,`<div style="font-family:GeistMono;font-size:20px;color:#6f6aa6">PaymentSent → Reactive → Callback</div>`],
+ ];
+ items.forEach(([c,r,inner],i)=>{html+=`<div class="w s7i" data-i="${i}" style="position:absolute;left:${c*cw}px;top:${r*ch}px;width:${cw}px;height:${ch}px;display:grid;place-items:center">${inner}</div>`});
+ html+=`<div style="position:absolute;left:${3*cw}px;top:${1*ch}px;width:${2*cw}px;height:${2*ch}px;border:1px solid rgba(255,255,255,.16);background:rgba(10,8,30,.6);display:grid;place-items:center"><div id="s7word" style="font-size:128px;font-weight:600;letter-spacing:-.04em;position:relative;width:600px;height:160px"></div></div>`;
+ html+=`<div style="position:absolute;left:${4.5*cw-430}px;top:${2*ch-430}px;width:860px;height:860px;border-radius:50%;border:1px dashed rgba(255,255,255,.12)"></div>`;
+ g.innerHTML=html;
+ $('s7word').innerHTML=['Pay','Split','<i style="font-size:140px">Schedule</i>'].map((w,i)=>`<span class="w s7w" style="position:absolute;inset:0;display:grid;place-items:center">${w}</span>`).join('');
+})();
+// S9 cards
+(function(){const data=[['+100.00 USDC','from telegram:@bob','#efeeff','#d9d5ff'],['20.00 USDC','→ farcaster:@alice','#e6fbf2','#bfeed9'],['16.00 USDC','→ savings','#fff1e6','#ffd9bd'],['Executed','via Reactive Network','#ece9ff','#b9b2ff']];
+ $('s9cards').innerHTML=data.map((d,i)=>`<div class="s9c" style="position:absolute;width:420px;height:250px;border-radius:30px;padding:34px;color:#17134a;background:linear-gradient(140deg,${d[2]},${d[3]});box-shadow:0 40px 80px -30px rgba(0,0,0,.6)"><div style="display:flex;justify-content:space-between;align-items:center">${ICONS.h.replace('SIZE','40')}<span style="font-size:18px;font-weight:600;opacity:.6">HandlePay</span></div><div style="position:absolute;left:34px;bottom:34px"><div style="font-size:46px;font-weight:650;letter-spacing:-.03em">${d[0]}</div><div style="font-size:21px;opacity:.7;margin-top:4px">${d[1]}</div></div></div>`).join('')})();
+// S10 objects + letters
+(function(){const objs=[];for(let i=0;i<22;i++){const k=i%6;let inner;
+ if(k===0)inner=`<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8f86ff 40%,#3a2fb8 80%)"></div>`;
+ else if(k===1)inner=`<div style="width:100%;height:100%;border-radius:28%;background:#7c65c1;display:grid;place-items:center">${ICONS.fc.replace('SIZE','60%')}</div>`;
+ else if(k===2)inner=`<div style="width:100%;height:100%;border-radius:50%;background:#2aa3df;display:grid;place-items:center">${ICONS.tg.replace('SIZE','58%')}</div>`;
+ else if(k===3)inner=`<div style="width:100%;height:42%;margin-top:29%;border-radius:999px;background:linear-gradient(90deg,#c7c3ff,#5b4ff0)"></div>`;
+ else if(k===4)inner=`<div style="width:100%;height:100%;border-radius:50%;border:10px solid #ff5fb8;border-color:#ff5fb8 transparent transparent transparent;transform:rotate(200deg)"></div>`;
+ else inner=`<div style="width:100%;height:100%;border-radius:22%;background:linear-gradient(160deg,#ffffff,#c7c3ff);display:grid;place-items:center">${ICONS.h.replace('SIZE','56%')}</div>`;
+ objs.push(`<div class="s10o" style="position:absolute;width:${70+rnd(i)*80}px;height:${70+rnd(i)*80}px">${inner}</div>`)}
+ $('s10objs').innerHTML=objs.join('');
+ const word='beyond addresses';$('s10txt').innerHTML=[...word].map(ch=>`<span class="w s10l" style="white-space:pre">${ch}</span>`).join('');
+})();
+// S11 wordmark letters
+$('s11word').innerHTML=[...'HandlePay'].map(c=>`<span class="w s11l">${c}</span>`).join('');
+
+// ---------- render
+function glow(t){const g=$('glow');let a=0,y=118,c1='91,79,240',spread=60;
+ if(t>=2.8&&t<5.0){a=lerp(0.15,1,E.io(seg(t,3.2,5.0)));y=lerp(130,70,E.io(seg(t,3.0,5.0)));spread=lerp(50,90,seg(t,3.8,5))}
+ else if(t>=5.0&&t<7.4){a=0.35;y=120}
+ else if(t>=7.4&&t<11.2){a=0.75;y=105}
+ else if(t>=13.4&&t<16.4){a=0.25;y=125}
+ else if(t>=19.6&&t<22.8){a=0.55;y=115}
+ else if(t>=22.8&&t<28.4){a=0.85;y=108}
+ else if(t>=28.4){a=0.5*(1-seg(t,29.6,30.5));y=112}
+ g.style.background=`radial-gradient(${spread}% 55% at 50% ${y}%, rgba(${c1},${a}) 0%, rgba(60,80,255,${a*0.55}) 35%, rgba(5,4,15,0) 70%), radial-gradient(40% 40% at 50% ${y+6}%, rgba(255,255,255,${a*0.35}) 0%, rgba(255,255,255,0) 60%)`}
+
+function render(t){
+ // scene visibility
+ for(const [id,a,b] of SC){const el=$(id);const on=t>=a-0.001&&t<b;el.style.display=on?'block':'none';el.style.opacity=1}
+ glow(t);
+ $('bgwhite').style.opacity=(t>=11.2&&t<13.4)||(t>=16.4&&t<19.6)?1:0;
+ $('fade').style.opacity=1-seg(t,0,0.5)+seg(t,30.0,30.5);
+ let fl=0; if(t>10.8&&t<11.4)fl=t<11.2?E.io(seg(t,10.8,11.2)):1-seg(t,11.2,11.45); if(t>16.2&&t<16.6)fl=t<16.4?seg(t,16.2,16.4)*0.9:0.9*(1-seg(t,16.4,16.6)); $('flash').style.opacity=fl;
+
+ // S1
+ if(t<2.8){rev($('s1a'),E.out(seg(t,0.3,1.0)));rev($('s1d'),E.out(seg(t,0.9,1.3)),{y:0});rev($('s1b'),E.out(seg(t,1.1,1.9)));
+  const o=seg(t,2.35,2.8);['s1a','s1d','s1b'].forEach(i=>out($(i),o))}
+ // S2
+ if(t>=2.8&&t<5.0){rev($('s2a'),E.out(seg(t,3.0,3.7)),{scale:1.08});rev($('s2b'),E.out(seg(t,3.5,4.1)));const o=seg(t,4.5,5.0);out($('s2a'),o,{blur:24});out($('s2b'),o,{blur:24})}
+ // S3
+ if(t>=5.0&&t<7.4){const f=Math.floor(t*30);const settle=seg(t,5.1,6.0)*ADDR.length;let s='';
+  for(let i=0;i<ADDR.length;i++){s+= i<settle? ADDR[i] : (i<settle+8? HEX[Math.floor(rnd(i*97+f)*16)] : ' ')}
+  const a=$('s3addr');a.textContent=s;a.style.opacity=1;const bl=seg(t,6.75,7.3);a.style.filter=`blur(${bl*10}px)`;a.style.opacity=1-bl*0.85;
+  rev($('s3c1'),E.out(seg(t,5.7,6.1)));rev($('s3c2'),E.out(seg(t,6.0,6.4)));rev($('s3c3'),E.out(seg(t,6.3,6.7)),{scale:1.2});
+  $('s3strike').style.width=(E.io(seg(t,6.45,6.85))*1300)+'px';$('s3strike').style.opacity=1-seg(t,7.0,7.35);
+  const o=seg(t,7.0,7.4);['s3c1','s3c2','s3c3'].forEach(i=>out($(i),o))}
+ // S4
+ if(t>=7.4&&t<9.4){const p=E.expo(seg(t,7.5,8.6));const e=$('s4t');e.style.opacity=lerp(0.25,1,p);e.style.filter=`blur(${(1-p)*22}px)`;e.style.transform=`scale(${lerp(1.9,1,p)})`;out(e,seg(t,8.95,9.4),{blur:20})}
+ // S5
+ if(t>=9.4&&t<11.2){const p=E.out(seg(t,9.5,10.3));const h=$('s5h');h.style.opacity=p;h.style.filter=`blur(${(1-p)*24}px) drop-shadow(0 0 ${lerp(10,60,p)}px rgba(125,116,255,.9))`;
+  const z=E.io(seg(t,10.75,11.2));h.style.transform=`scale(${lerp(0.55,1,E.back(clamp(seg(t,9.5,10.4))))*(1+z*7)}) rotate(${lerp(-10,0,p)}deg)`}
+ // S6
+ if(t>=11.2&&t<13.4){const c=$('s6card');rev(c,E.out(seg(t,11.3,11.9)),{y:40,blur:10,scale:0.92});
+  const sw=E.io(seg(t,12.25,12.65));$('s6a').style.opacity=1-sw;$('s6a').style.transform=`translateY(${-sw*20}px)`;$('s6b').style.opacity=sw;$('s6b').style.transform=`translateY(${(1-sw)*20}px)`;
+  const z=E.io(seg(t,12.95,13.4));c.style.transform+=` scale(${1-z*0.6})`;c.style.opacity=1-z;}
+ // S7
+ if(t>=13.4&&t<16.4){const g=$('s7grid');g.style.transform=`translateX(${-lerp(40,200,seg(t,13.4,16.4))}px)`;g.style.opacity=E.out(seg(t,13.4,13.8))*(1-seg(t,16.05,16.4));
+  document.querySelectorAll('.s7i').forEach((el,i)=>rev(el,E.out(seg(t,13.5+i*0.12,14.0+i*0.12)),{y:30,scale:0.8}));
+  const ws=document.querySelectorAll('.s7w');const T=[[13.7,14.65],[14.65,15.55],[15.55,16.4]];ws.forEach((w,i)=>{const [a,b]=T[i];const pin=E.out(seg(t,a,a+0.35));const po=seg(t,b-0.25,b);rev(w,pin,{y:50});if(t>=b-0.25)out(w,po,{y:-30});if(t<a)w.style.opacity=0})}
+ // S8
+ if(t>=16.4&&t<19.6){const p=E.expo(seg(t,16.45,17.45));const a=$('s8a');a.style.opacity=lerp(0.2,1,p);a.style.filter=`blur(${(1-p)*28}px)`;a.style.transform=`scale(${lerp(4.2,1,p)}) translateX(${(1-p)*120}px)`;
+  rev($('s8b'),E.out(seg(t,17.45,18.0)),{y:0,blur:18});
+  const msg='Whenever I receive 100 USDC, send 20 to @alice';const n=Math.floor(clamp(seg(t,18.0,18.95))*msg.length);const b=$('s8bubble');b.textContent=msg.slice(0,n)+(n<msg.length&&Math.floor(t*4)%2?'|':'');
+  rev(b,E.out(seg(t,17.9,18.15)),{y:20,blur:6});rev($('s8chip'),E.out(seg(t,18.95,19.3)),{y:16,blur:8});
+  const o=seg(t,19.3,19.6);['s8a','s8b','s8bubble','s8chip'].forEach(i=>out($(i),o))}
+ // S9
+ if(t>=19.6&&t<22.8){rev($('s9a'),E.out(seg(t,19.8,20.5)),{y:20});rev($('s9b'),E.out(seg(t,20.6,21.3)),{y:20});rev($('s9cap'),E.out(seg(t,21.4,21.9)),{y:10});
+  $('s9prog').style.height=(E.io(seg(t,19.8,21.6))*480)+'px';$('s9dot2').style.opacity=seg(t,20.6,20.8);
+  const pos=[[1080,560,-12],[1300,420,8],[1180,240,-4],[1420,170,14]];
+  document.querySelectorAll('.s9c').forEach((c,i)=>{const p=E.out(seg(t,20.0+i*0.35,20.9+i*0.35));const [x,y,r]=pos[i];const drift=seg(t,20,22.8)*-30;c.style.left=x+'px';c.style.top=lerp(1200,y,p)+drift+'px';c.style.transform=`rotate(${lerp(r+30,r,p)}deg)`;c.style.opacity=p});
+  const o=seg(t,22.4,22.8);['s9a','s9b','s9cap'].forEach(i=>out($(i),o));document.querySelectorAll('.s9c').forEach(c=>{c.style.opacity=parseFloat(c.style.opacity)*(1-o)})}
+ // S10
+ if(t>=22.8&&t<25.6){const p=E.io(seg(t,22.9,24.6));
+  document.querySelectorAll('.s10o').forEach((o,i)=>{const ang=rnd(i+3)*Math.PI*2;const r0=lerp(520,1100,rnd(i+9));const r1=lerp(330,760,rnd(i+5));const r=lerp(r0,r1,p)+Math.sin(t*1.3+i)*14;const depth=rnd(i+11);
+   o.style.left=(960+Math.cos(ang)*r*1.35-50)+'px';o.style.top=(540+Math.sin(ang)*r*0.75-50)+'px';o.style.transform=`rotate(${(t*20*(rnd(i)-.5))+rnd(i)*90}deg) scale(${lerp(0.5,1.25,depth)})`;o.style.filter=`blur(${depth<0.35?6:0}px)`;o.style.opacity=E.out(seg(t,22.8,23.3))*(1-seg(t,25.15,25.6))});
+  document.querySelectorAll('.s10l').forEach((l,i)=>{const q=E.out(clamp((p*1.25)-(rnd(i+40)*0.25)));const dx=(rnd(i+20)-.5)*900,dy=(rnd(i+30)-.5)*600;l.style.transform=`translate(${dx*(1-q)}px,${dy*(1-q)}px) rotate(${(1-q)*(rnd(i)-.5)*120}deg) scale(${lerp(0.4,1,q)})`;l.style.opacity=clamp(q*1.4);l.style.filter=`blur(${(1-q)*10}px)`;if(t>25.15){l.style.opacity=1-seg(t,25.15,25.6)}})}
+ // S11
+ if(t>=25.6&&t<28.4){const h=$('s11h');const p=E.out(seg(t,25.7,26.3));h.style.opacity=p;h.style.filter=`blur(${(1-p)*20}px)`;h.style.transform=`translateX(${(1-E.io(seg(t,26.2,26.8)))*260}px) scale(${lerp(1.4,1,p)})`;
+  document.querySelectorAll('.s11l').forEach((l,i)=>rev(l,E.out(seg(t,26.45+i*0.045,26.85+i*0.045)),{y:30,blur:14}));
+  rev($('s11tag'),E.out(seg(t,27.0,27.6)),{y:14});const o=seg(t,28.0,28.4);['s11h','s11tag'].forEach(i=>out($(i),o));document.querySelectorAll('.s11l').forEach(l=>out(l,o))}
+ // S12
+ if(t>=28.4){rev($('s12a'),E.out(seg(t,28.5,29.1)),{y:16,blur:18});rev($('s12b'),E.out(seg(t,28.9,29.4)),{y:10})}
+}
+window.render=render;
+</script></body></html>
