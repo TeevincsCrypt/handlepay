@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Send USDC by Farcaster or Telegram handle. Automate payments with AI. Reactive Network handles the execution.",
 };
 
-export const viewport: Viewport = { themeColor: "#f5f4f0", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f6f6fc", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

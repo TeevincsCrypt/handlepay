@@ -53,7 +53,7 @@ export function TxSteps({ steps }: { steps: TxStep[] }) {
           <span
             className={cx(
               "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold",
-              s.status === "done" && "bg-accent text-white",
+              s.status === "done" && "bg-positive text-white",
               s.status === "error" && "bg-danger text-white",
               (s.status === "signing" || s.status === "pending") && "bg-ink text-white",
               s.status === "idle" && "bg-sunken text-muted",
@@ -93,7 +93,7 @@ export function ContractsNotice() {
  */
 export function ReactivePipeline({ originTx, callbackTx, compact }: { originTx: string | null; callbackTx: string; compact?: boolean }) {
   const node = (title: string, sub: React.ReactNode, tone: "ink" | "accent" = "ink") => (
-    <div className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2">
+    <div className="min-w-0 flex-1 rounded-2xl border border-line bg-canvas px-3 py-2">
       <p className={cx("text-[11px] font-medium uppercase tracking-wide", tone === "accent" ? "text-accent-strong" : "text-muted")}>{title}</p>
       <div className="mt-0.5 truncate text-xs">{sub}</div>
     </div>
@@ -120,12 +120,12 @@ export function ReactivePipeline({ originTx, callbackTx, compact }: { originTx: 
 }
 
 const KIND_META: Record<ActivityItem["kind"], { label: string; icon: React.ReactNode; tone: string }> = {
-  payment_sent: { label: "Sent", icon: <ArrowUpRight className="size-4" />, tone: "bg-sunken text-ink" },
-  payment_received: { label: "Received", icon: <ArrowDownLeft className="size-4" />, tone: "bg-accent-soft text-accent-strong" },
-  split_executed: { label: "Split executed", icon: <Split className="size-4" />, tone: "bg-ink text-white" },
-  scheduled_executed: { label: "Scheduled payment", icon: <Repeat className="size-4" />, tone: "bg-ink text-white" },
+  payment_sent: { label: "Sent", icon: <ArrowUpRight className="size-4" />, tone: "bg-sunken text-ink-2" },
+  payment_received: { label: "Received", icon: <ArrowDownLeft className="size-4" />, tone: "bg-positive-soft text-positive" },
+  split_executed: { label: "Split executed", icon: <Split className="size-4" />, tone: "bg-accent-soft text-accent" },
+  scheduled_executed: { label: "Scheduled payment", icon: <Repeat className="size-4" />, tone: "bg-accent-soft text-accent" },
   execution_failed: { label: "Automation failed", icon: <CircleAlert className="size-4" />, tone: "bg-danger-soft text-danger" },
-  automation_received: { label: "Received via automation", icon: <Zap className="size-4" />, tone: "bg-accent-soft text-accent-strong" },
+  automation_received: { label: "Received via automation", icon: <Zap className="size-4" />, tone: "bg-positive-soft text-positive" },
 };
 
 export function timeAgo(ts: number | null) {
@@ -146,7 +146,7 @@ export function ActivityRow({ item, showPipeline = true }: { item: ActivityItem;
   return (
     <div className="px-5 py-4">
       <div className="flex items-center gap-3">
-        <div className={cx("grid size-9 shrink-0 place-items-center rounded-full", meta.tone)}>{meta.icon}</div>
+        <div className={cx("grid size-10 shrink-0 place-items-center rounded-2xl", meta.tone)}>{meta.icon}</div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <p className="truncate text-sm font-medium">{meta.label}</p>
@@ -162,7 +162,7 @@ export function ActivityRow({ item, showPipeline = true }: { item: ActivityItem;
         </div>
         <div className="text-right">
           {item.amount && (
-            <p className={cx("tabular text-sm font-semibold", sign === "+" && "text-accent-strong")}>
+            <p className={cx("tabular text-sm font-semibold", sign === "+" && "text-positive")}>
               {sign}
               {formatUsdc(item.amount)} <span className="text-xs font-normal text-muted">USDC</span>
             </p>
@@ -171,15 +171,15 @@ export function ActivityRow({ item, showPipeline = true }: { item: ActivityItem;
         </div>
       </div>
       {item.legs.length > 0 && item.kind === "split_executed" && (
-        <div className="ml-12 mt-2 flex flex-wrap gap-1.5">
+        <div className="ml-[52px] mt-2 flex flex-wrap gap-1.5">
           {item.legs.map((l, i) => (
-            <a key={i} href={addressUrl(l.recipient)} target="_blank" rel="noreferrer" className="rounded-full bg-sunken px-2 py-0.5 font-mono text-[11px] text-ink-2 hover:text-ink">
+            <a key={i} href={addressUrl(l.recipient)} target="_blank" rel="noreferrer" className="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[11px] text-accent-strong hover:text-ink">
               {formatUsdc(l.amount)} → {shortAddress(l.recipient)}
             </a>
           ))}
         </div>
       )}
-      <div className="ml-12 mt-2">
+      <div className="ml-[52px] mt-2">
         {showPipeline && (item.kind === "split_executed" || item.kind === "scheduled_executed" || item.kind === "execution_failed") ? (
           <ReactivePipeline originTx={item.originTxHash} callbackTx={item.txHash} compact />
         ) : (

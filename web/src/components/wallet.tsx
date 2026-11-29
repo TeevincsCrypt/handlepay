@@ -29,10 +29,10 @@ export function ConnectOptions({ onDone }: { onDone?: () => void }) {
               setErr(friendlyError(e));
             }
           }}
-          className="flex w-full items-center justify-between rounded-xl border border-line bg-surface px-4 py-3 text-left text-sm font-medium hover:border-line-strong"
+          className="flex w-full items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3.5 text-left text-sm font-medium transition hover:border-accent/40 hover:bg-accent-soft/40"
         >
           {c.name === "Injected" ? "Browser wallet" : c.name}
-          <Wallet className="size-4 text-muted" />
+          <span className="grid size-8 place-items-center rounded-xl bg-accent-soft text-accent"><Wallet className="size-4" /></span>
         </button>
       ))}
       {err && <p className="text-sm text-danger">{err}</p>}
@@ -91,14 +91,14 @@ export function WalletButton({ className }: { className?: string }) {
         </Button>
       ) : (
         <Button size="sm" variant="secondary" onClick={() => setOpen((o) => !o)}>
-          <span className="size-2 rounded-full bg-accent" />
+          <span className="size-2 rounded-full bg-positive" />
           <span className="font-mono">{shortAddress(address)}</span>
           <ChevronDown className="size-3.5 text-muted" />
         </Button>
       )}
       {err && <p className="absolute right-0 top-10 z-30 w-64 rounded-lg bg-surface p-2 text-xs text-danger shadow-[var(--shadow-pop)]">{err}</p>}
       {open && (
-        <div className="animate-in absolute right-0 top-11 z-30 w-72 rounded-2xl border border-line bg-surface p-3 shadow-[var(--shadow-pop)]">
+        <div className="animate-in absolute right-0 top-11 z-30 w-72 rounded-[var(--radius-2xl)] border border-line bg-surface p-3 shadow-[var(--shadow-pop)]">
           {!isConnected ? (
             <>
               <p className="mb-2 px-1 text-sm font-medium">Connect a wallet</p>

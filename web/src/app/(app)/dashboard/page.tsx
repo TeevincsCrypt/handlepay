@@ -39,33 +39,34 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight md:text-[28px]">{greetingName ? `Hi, ${greetingName}` : "Home"}</h1>
+        <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[32px]">{greetingName ? `Hi, ${greetingName}` : "Home"}</h1>
         <p className="mt-1 text-[15px] text-muted">Your money, your handles, your automations.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
-        <Card className="bg-night p-6 text-white">
-          <p className="text-sm text-white/60">Available balance</p>
+        <Card className="relative overflow-hidden border-white bg-gradient-to-br from-[#f1f0ff] via-[#e4e1ff] to-[#cfcaff] p-6">
+          <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/50 blur-2xl" />
+          <p className="relative text-sm font-medium text-ink-2">Available balance</p>
           {balLoading ? (
-            <Skeleton className="mt-3 h-10 w-48 bg-white/10" />
+            <Skeleton className="mt-3 h-10 w-48 bg-white/60" />
           ) : (
-            <p className="tabular mt-2 text-4xl font-semibold tracking-tight">
-              {balance !== undefined ? formatUsdc(balance) : "—"} <span className="text-lg font-medium text-white/50">USDC</span>
+            <p className="tabular relative mt-2 text-[44px] font-semibold leading-none tracking-[-0.03em]">
+              {balance !== undefined ? formatUsdc(balance) : "—"} <span className="text-lg font-medium text-muted">USDC</span>
             </p>
           )}
-          <p className="mt-1 text-xs text-white/40">Read live from the USDC contract on Ethereum Sepolia</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link href="/send" className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-ink hover:bg-white/90">
+          <p className="relative mt-2 text-xs text-muted">Read live from the USDC contract on Ethereum Sepolia</p>
+          <div className="relative mt-7 flex flex-wrap gap-2">
+            <Link href="/send" className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-2">
               <Send className="size-4" /> Send
             </Link>
-            <Link href="/assistant" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-medium hover:bg-white/5">
+            <Link href="/assistant" className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-ink shadow-[var(--shadow-card)] hover:bg-white/90">
               <Sparkles className="size-4" /> Ask the assistant
             </Link>
           </div>
         </Card>
         <Card className="p-6">
           <p className="text-sm font-medium text-ink-2">Automation performance</p>
-          <div className="mt-4 grid grid-cols-2 gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <Metric k="Active rules" v={rulesLoading ? "…" : String(active.length)} />
             <Metric k="Runs via Reactive" v={rulesLoading ? "…" : String(runs)} />
             <Metric k="USDC automated" v={rulesLoading ? "…" : formatUsdc(executedTotal)} />
@@ -136,7 +137,7 @@ export default function Dashboard() {
 
 function Metric({ k, v }: { k: string; v: string }) {
   return (
-    <div>
+    <div className="rounded-2xl bg-canvas px-3.5 py-3">
       <p className="tabular text-2xl font-semibold tracking-tight">{v}</p>
       <p className="text-xs text-muted">{k}</p>
     </div>

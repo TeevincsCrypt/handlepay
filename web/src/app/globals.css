@@ -1,32 +1,43 @@
 @import "tailwindcss";
 
+/*
+ * HandlePay design tokens — "lavender fintech".
+ * Deep indigo-navy ink, a single violet accent, cool off-white canvas and soft lavender washes.
+ * Every component reads these tokens, so the whole app re-themes from here.
+ */
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --color-canvas: #f5f4f0;
+  --color-canvas: #f6f6fc;
   --color-surface: #ffffff;
-  --color-sunken: #efeee9;
-  --color-ink: #0b0d12;
-  --color-ink-2: #2a2d34;
-  --color-muted: #6b6f76;
-  --color-faint: #9a9da3;
-  --color-line: #e6e4de;
-  --color-line-strong: #d6d3cb;
-  --color-accent: #0f8a5f;
-  --color-accent-strong: #0b6e4b;
-  --color-accent-soft: #e3f3ec;
-  --color-danger: #c2412d;
-  --color-danger-soft: #fbeae6;
-  --color-warn: #a86a0c;
-  --color-warn-soft: #fbf1df;
-  --color-night: #0b0d12;
-  --color-night-2: #14171f;
+  --color-sunken: #f1f0fa;
+  --color-ink: #17134a;
+  --color-ink-2: #2d2869;
+  --color-muted: #6a6890;
+  --color-faint: #a3a1c0;
+  --color-line: #e9e8f5;
+  --color-line-strong: #d7d5ec;
+  --color-accent: #5b4ff0;
+  --color-accent-strong: #4436d6;
+  --color-accent-soft: #eeedff;
+  --color-lavender: #c7c3ff;
+  --color-lavender-soft: #e6e4ff;
+  --color-positive: #12935f;
+  --color-positive-soft: #e2f6ec;
+  --color-danger: #d1435b;
+  --color-danger-soft: #fdecef;
+  --color-warn: #a8650b;
+  --color-warn-soft: #fdf2e0;
+  --color-night: #17134a;
+  --color-night-2: #221d63;
 
   --radius-xl: 14px;
-  --radius-2xl: 18px;
-  --shadow-card: 0 1px 0 rgba(11, 13, 18, 0.04), 0 1px 2px rgba(11, 13, 18, 0.04);
-  --shadow-pop: 0 10px 30px -12px rgba(11, 13, 18, 0.25);
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+  --shadow-card: 0 1px 2px rgba(23, 19, 74, 0.04), 0 4px 16px -8px rgba(23, 19, 74, 0.08);
+  --shadow-pop: 0 18px 40px -16px rgba(40, 30, 140, 0.28);
+  --shadow-glow: 0 30px 80px -30px rgba(91, 79, 240, 0.45);
 }
 
 html,
@@ -38,19 +49,36 @@ body {
 }
 
 ::selection {
-  background: var(--color-accent-soft);
+  background: var(--color-lavender-soft);
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
+/* Soft lavender wash used behind heroes and page headers. */
+.wash-lavender {
+  background:
+    radial-gradient(60% 55% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(70% 80% at 50% 100%, #a9a3ff 0%, rgba(169, 163, 255, 0) 70%),
+    linear-gradient(180deg, #f4f3ff 0%, #dcd8ff 100%);
+}
+/* Faint diagonal light rays, like a studio backdrop. */
+.rays {
+  background-image:
+    linear-gradient(115deg, transparent 0 46%, rgba(255, 255, 255, 0.55) 46.2% 46.6%, transparent 46.8%),
+    linear-gradient(65deg, transparent 0 52%, rgba(255, 255, 255, 0.45) 52.2% 52.6%, transparent 52.8%);
+}
+.app-wash {
+  background: radial-gradient(90% 320px at 60% -120px, #e3e0ff 0%, rgba(227, 224, 255, 0) 100%);
+}
+
 @keyframes hp-fade-up {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 .animate-in {
-  animation: hp-fade-up 0.25s ease-out both;
+  animation: hp-fade-up 0.35s ease-out both;
 }
 
 @keyframes hp-pulse-dot {
@@ -61,6 +89,14 @@ body {
   animation: hp-pulse-dot 1.4s ease-in-out infinite;
 }
 
+@keyframes hp-orbit-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(91, 79, 240, 0.35), var(--shadow-glow); }
+  50% { box-shadow: 0 0 0 18px rgba(91, 79, 240, 0), var(--shadow-glow); }
+}
+.hub-glow {
+  animation: hp-orbit-glow 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-in, .pulse-dot { animation: none; }
+  .animate-in, .pulse-dot, .hub-glow { animation: none; }
 }

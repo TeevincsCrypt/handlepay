@@ -17,15 +17,15 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
 const buttonVariants = {
-  primary: "bg-ink text-white hover:bg-ink-2",
-  accent: "bg-accent text-white hover:bg-accent-strong",
-  secondary: "bg-surface text-ink border border-line hover:border-line-strong hover:bg-sunken/40",
+  primary: "bg-ink text-white shadow-[0_8px_20px_-10px_rgba(23,19,74,0.7)] hover:bg-ink-2",
+  accent: "bg-accent text-white shadow-[0_8px_20px_-10px_rgba(91,79,240,0.8)] hover:bg-accent-strong",
+  secondary: "bg-surface text-ink border border-line shadow-[var(--shadow-card)] hover:border-line-strong",
   ghost: "text-ink-2 hover:bg-sunken",
   danger: "bg-surface text-danger border border-line hover:bg-danger-soft",
 };
-const buttonSizes = { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-sm", lg: "h-12 px-5 text-[15px]" };
+const buttonSizes = { sm: "h-8 px-3.5 text-sm", md: "h-10 px-5 text-sm", lg: "h-12 px-6 text-[15px]" };
 
 export function Button({ variant = "primary", size = "md", loading, className, children, href, ...rest }: ButtonProps) {
   const cls = cx(buttonBase, buttonVariants[variant], buttonSizes[size], className);
@@ -46,7 +46,7 @@ export function Button({ variant = "primary", size = "md", loading, className, c
 
 export function Card({ className, children, ...rest }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx("rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)]", className)} {...rest}>
+    <div className={cx("rounded-[var(--radius-2xl)] border border-line bg-surface shadow-[var(--shadow-card)]", className)} {...rest}>
       {children}
     </div>
   );
@@ -70,7 +70,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
       <input
         ref={ref}
         className={cx(
-          "h-11 w-full rounded-xl border bg-surface px-3.5 text-[15px] outline-none transition placeholder:text-faint focus:border-ink/40 focus:ring-4 focus:ring-ink/5",
+          "h-11 w-full rounded-xl border bg-surface px-3.5 text-[15px] outline-none transition placeholder:text-faint focus:border-accent/50 focus:ring-4 focus:ring-accent/10",
           invalid ? "border-danger" : "border-line",
           className,
         )}
@@ -89,10 +89,11 @@ export function Label({ children, hint }: { children: ReactNode; hint?: ReactNod
   );
 }
 
-export function Badge({ tone = "neutral", children, className }: { tone?: "neutral" | "accent" | "warn" | "danger" | "dark"; children: ReactNode; className?: string }) {
+export function Badge({ tone = "neutral", children, className }: { tone?: "neutral" | "accent" | "positive" | "warn" | "danger" | "dark"; children: ReactNode; className?: string }) {
   const tones = {
     neutral: "bg-sunken text-ink-2",
     accent: "bg-accent-soft text-accent-strong",
+    positive: "bg-positive-soft text-positive",
     warn: "bg-warn-soft text-warn",
     danger: "bg-danger-soft text-danger",
     dark: "bg-ink text-white",
@@ -107,7 +108,7 @@ export function Spinner({ className }: { className?: string }) {
 export function Empty({ icon, title, body, action }: { icon?: ReactNode; title: string; body?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
-      {icon && <div className="mb-3 grid size-10 place-items-center rounded-full bg-sunken text-muted">{icon}</div>}
+      {icon && <div className="mb-3 grid size-11 place-items-center rounded-2xl bg-accent-soft text-accent">{icon}</div>}
       <p className="font-medium">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-muted">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -142,7 +143,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cx("inline-flex rounded-xl bg-sunken p-1", className)} role="tablist">
+    <div className={cx("inline-flex rounded-full border border-line bg-surface p-1 shadow-[var(--shadow-card)]", className)} role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
@@ -151,8 +152,8 @@ export function Segmented<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            "flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition",
-            value === o.value ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink",
+            "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition",
+            value === o.value ? "bg-ink text-white" : "text-muted hover:text-ink",
           )}
         >
           {o.label}
@@ -168,7 +169,7 @@ export function Avatar({ src, name, size = 40 }: { src?: string | null; name: st
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover ring-1 ring-line" style={{ width: size, height: size }} />
   ) : (
-    <div className="grid shrink-0 place-items-center rounded-full bg-sunken text-xs font-semibold text-ink-2 ring-1 ring-line" style={{ width: size, height: size }}>
+    <div className="grid shrink-0 place-items-center rounded-full bg-lavender-soft text-xs font-semibold text-accent-strong ring-1 ring-line" style={{ width: size, height: size }}>
       {initials}
     </div>
   );
@@ -182,10 +183,19 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight md:text-[28px]">{title}</h1>
+        <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[32px]">{title}</h1>
         {subtitle && <p className="mt-1 text-[15px] text-muted">{subtitle}</p>}
       </div>
       {action}
     </div>
+  );
+}
+
+/** Small pill label used above section headings. */
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-medium text-ink-2 shadow-[var(--shadow-card)] backdrop-blur", className)}>
+      {children}
+    </span>
   );
 }

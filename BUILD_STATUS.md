@@ -9,6 +9,7 @@ _Last updated: 2026-11-29_
 | Smart contracts (4) | ✅ Written, 58/58 Foundry tests passing |
 | Reactive integration (subscriptions, ReVM rule mirror, Cron, callbacks) | ✅ Implemented + simulated end-to-end in tests · ⛔ **not yet deployed** |
 | Web app (all pages + API) | ✅ Builds (`next build`), exercised end-to-end against a local chain |
+| UI redesign (lavender fintech system, new landing page) | ✅ Tokens in `web/src/app/globals.css`; landing rebuilt; all app pages re-themed and re-verified in the browser |
 | AI assistant (Claude structured outputs + validation) | ✅ Implemented · ⏳ needs `ANTHROPIC_API_KEY` to run |
 | Farcaster identity (SIWF + verified address check) | ✅ Implemented · ⏳ needs `NEYNAR_API_KEY` (optional) + live test |
 | Telegram identity + bot | ✅ Implemented, linking verified via webhook in local E2E · ⏳ needs bot token + public URL |

@@ -53,7 +53,7 @@ export default function AutomationDetail({ params }: { params: Promise<{ id: str
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-xl font-semibold tracking-tight">{r.name || `Automation #${id}`}</h1>
-                  <Badge tone={r.status === 1 ? "accent" : r.status === 2 ? "warn" : "neutral"}>{STATUS[r.status]}</Badge>
+                  <Badge tone={r.status === 1 ? "positive" : r.status === 2 ? "warn" : "neutral"}>{STATUS[r.status]}</Badge>
                 </div>
                 <p className="mt-1 text-sm text-muted">
                   #{id} · {ruleCategory(r) === "recurring" ? "Scheduled payment (Reactive Cron)" : "Triggered by incoming HandlePay payments"} · created{" "}

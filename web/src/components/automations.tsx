@@ -115,13 +115,13 @@ export function RuleCard({ r, name }: { r: RuleView; name: (l: RuleView["legs"][
     <Link href={`/automations/${r.id}`} className="block">
       <Card className="p-5 transition hover:border-line-strong">
         <div className="flex items-start gap-3">
-          <div className={cx("grid size-9 shrink-0 place-items-center rounded-xl", r.status === 1 ? "bg-ink text-white" : "bg-sunken text-muted")}>
+          <div className={cx("grid size-10 shrink-0 place-items-center rounded-2xl", r.status === 1 ? "bg-ink text-white" : "bg-sunken text-muted")}>
             <Icon className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <p className="truncate font-medium">{r.name || `Automation #${r.id}`}</p>
-              <Badge tone={r.status === 1 ? "accent" : r.status === 2 ? "warn" : "neutral"}>{STATUS[r.status]}</Badge>
+              <Badge tone={r.status === 1 ? "positive" : r.status === 2 ? "warn" : "neutral"}>{STATUS[r.status]}</Badge>
             </div>
             <p className="mt-1 text-sm text-muted">
               <RuleSummary r={r} name={name} />
@@ -129,13 +129,13 @@ export function RuleCard({ r, name }: { r: RuleView; name: (l: RuleView["legs"][
           </div>
           <ChevronRight className="mt-2 size-4 shrink-0 text-faint" />
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-canvas p-3.5 text-xs sm:grid-cols-4">
           <Stat k="Executed" v={`${formatUsdc(r.totalExecuted)} USDC`} />
           <Stat k="Runs" v={`${r.executions}${r.maxExecutions ? ` / ${r.maxExecutions}` : ""}`} />
           <Stat k="Last run" v={r.lastExecuted > 0n ? timeAgo(Number(r.lastExecuted)) : "Not yet"} />
           <Stat k={r.kind === 2 ? "Next payment" : "Lifetime cap"} v={r.kind === 2 ? (r.status === 1 ? new Date(Number(r.nextExecution) * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—") : `${formatUsdc(r.maxTotal)} USDC`} />
         </div>
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-sunken">
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sunken">
           <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, pct)}%` }} />
         </div>
       </Card>

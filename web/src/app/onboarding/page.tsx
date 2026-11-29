@@ -16,15 +16,16 @@ export default function Onboarding() {
   const hasIdentity = (me?.identities?.length ?? 0) > 0;
 
   return (
-    <div className="min-h-dvh">
-      <header className="flex h-16 items-center justify-between border-b border-line px-4 md:px-8">
+    <div className="app-wash min-h-dvh">
+      <header className="mx-auto flex h-20 max-w-5xl items-center justify-between px-4 md:px-8">
         <Link href="/">
           <Logo />
         </Link>
         <WalletButton />
       </header>
       <main className="mx-auto max-w-2xl px-4 py-10 md:py-14">
-        <h1 className="text-3xl font-semibold tracking-tight">Set up HandlePay</h1>
+        <span className="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-2 shadow-[var(--shadow-card)]">Get started</span>
+        <h1 className="mt-4 text-[34px] font-semibold tracking-[-0.03em]">Set up HandlePay</h1>
         <p className="mt-2 text-muted">Connect a wallet, then link Farcaster, Telegram or both. You can skip either and come back any time.</p>
 
         <ol className="mt-10 space-y-4">
@@ -70,7 +71,7 @@ function Step({ n, title, subtitle, done, disabled, children }: { n: number; tit
     <li>
       <Card className={cx("p-5 md:p-6", disabled && "opacity-55")}>
         <div className="flex gap-4">
-          <span className={cx("grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold", done ? "bg-accent text-white" : "bg-ink text-white")}>
+          <span className={cx("grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold", done ? "bg-positive text-white" : "bg-ink text-white")}>
             {done ? <Check className="size-4" /> : n}
           </span>
           <div className="min-w-0 flex-1">

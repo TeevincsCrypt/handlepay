@@ -24,9 +24,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const active = (href: string) => path === href || path.startsWith(href + "/");
   return (
-    <div className="min-h-dvh">
+    <div className="app-wash min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface/60 px-3 py-5 backdrop-blur lg:flex">
+      <aside className="fixed inset-y-3 left-3 hidden w-60 flex-col rounded-[var(--radius-3xl)] border border-line bg-surface px-3 py-5 shadow-[var(--shadow-card)] lg:flex">
         <Link href="/" className="mb-8 px-3">
           <Logo />
         </Link>
@@ -36,8 +36,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={href}
               href={href}
               className={cx(
-                "flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition",
-                active(href) ? "bg-ink text-white" : "text-ink-2 hover:bg-sunken",
+                "flex h-11 items-center gap-3 rounded-2xl px-3.5 text-sm font-medium transition",
+                active(href) ? "bg-ink text-white shadow-[0_10px_24px_-14px_rgba(23,19,74,0.9)]" : "text-muted hover:bg-sunken hover:text-ink",
               )}
             >
               <Icon className="size-[18px]" />
@@ -45,15 +45,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="mt-auto rounded-xl bg-sunken/70 p-3 text-xs leading-relaxed text-muted">
-          Ethereum Sepolia · Reactive Lasna
-          <br />
-          Testnet funds only.
+        <div className="mt-auto rounded-2xl bg-gradient-to-br from-[#efeeff] to-[#dcd8ff] p-4 text-xs leading-relaxed text-ink-2">
+          <p className="font-semibold text-ink">Testnet</p>
+          Ethereum Sepolia · Reactive Lasna. Test funds only.
         </div>
       </aside>
 
-      <div className="lg:pl-60">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-canvas/85 px-4 backdrop-blur md:px-8">
+      <div className="lg:pl-[264px]">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between px-4 backdrop-blur-md md:px-8">
           <Link href="/" className="lg:hidden">
             <Logo />
           </Link>
@@ -69,10 +68,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-20 grid grid-cols-6 rounded-full border border-line bg-surface/95 p-1.5 shadow-[var(--shadow-pop)] backdrop-blur lg:hidden">
         {NAV.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className={cx("flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium", active(href) ? "text-ink" : "text-faint")}>
-            <Icon className="size-5" />
+          <Link key={href} href={href} aria-label={label} className={cx("flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] font-medium transition", active(href) ? "bg-ink text-white" : "text-muted")}>
+            <Icon className="size-[18px]" />
             {label}
           </Link>
         ))}
@@ -88,8 +87,8 @@ export function RequireSession({ children, reason }: { children: ReactNode; reas
   if (loading) return null;
   if (signedIn) return <>{children}</>;
   return (
-    <Card className="mx-auto max-w-md p-6">
-      <h2 className="text-lg font-semibold tracking-tight">{isConnected ? "Sign in to continue" : "Connect your wallet"}</h2>
+    <Card className="mx-auto max-w-md p-7">
+      <h2 className="text-xl font-semibold tracking-tight">{isConnected ? "Sign in to continue" : "Connect your wallet"}</h2>
       <p className="mt-1 text-sm text-muted">
         {reason ?? "HandlePay uses your wallet as your account."} Signing in is a free signature — it never authorizes a payment.
       </p>

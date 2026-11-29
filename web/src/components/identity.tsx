@@ -63,7 +63,7 @@ export function IdentityCard({ identity, onChanged }: { identity: IdentityRow; o
   };
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4">
+    <div className="rounded-2xl border border-line bg-canvas p-4">
       <div className="flex items-center gap-3">
         <div className="relative">
           <Avatar src={identity.avatar_url} name={identity.normalized_handle} size={40} />
@@ -78,7 +78,7 @@ export function IdentityCard({ identity, onChanged }: { identity: IdentityRow; o
           <p className="truncate text-xs text-muted">{identity.display_name ?? (identity.platform === "farcaster" ? `FID ${identity.platform_user_id}` : "Telegram account")}</p>
         </div>
         {registered ? (
-          <Badge tone="accent">
+          <Badge tone="positive">
             <Check className="size-3" /> On-chain
           </Badge>
         ) : (
