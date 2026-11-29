@@ -56,7 +56,7 @@ function MarketingNav() {
   return (
     <nav className="relative z-10 mx-auto flex h-20 max-w-6xl items-center justify-between px-4 md:px-8">
       <Link href="/" aria-label="HandlePay home">
-        <Logo className="h-[68px]" />
+        <Logo className="h-11" />
       </Link>
       <div className="hidden items-center gap-1 rounded-full border border-white/70 bg-white/70 p-1 text-sm text-ink-2 shadow-[var(--shadow-card)] backdrop-blur md:flex">
         {[
@@ -94,7 +94,7 @@ function HeroPreview() {
       <div className="relative overflow-hidden rounded-t-[28px] border border-white bg-white/95 shadow-[var(--shadow-glow)]">
         <div className="grid min-h-[360px] grid-cols-[180px_1fr] max-md:grid-cols-1">
           <aside className="border-r border-line p-4 text-left max-md:hidden">
-            <Logo className="mb-4 h-14" />
+            <Logo className="mb-6 ml-2 h-9" />
             <div className="space-y-1">
               {nav.map(([Icon, label, active]) => (
                 <div key={label} className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] ${active ? "bg-ink text-white" : "text-muted"}`}>
@@ -581,7 +581,7 @@ function Footer() {
   return (
     <footer className="border-t border-line bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted md:px-8">
-        <Logo className="h-16" />
+        <Logo className="h-9" />
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           {links.map(([l, h]) => (
             <a key={l} className="hover:text-ink" href={h} target="_blank" rel="noreferrer">
