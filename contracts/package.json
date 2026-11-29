@@ -1,0 +1,13 @@
+{
+  "name": "@handlepay/contracts",
+  "private": true,
+  "version": "0.1.0",
+  "description": "HandlePay smart contracts (Sepolia + Reactive Lasna)",
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test -vv"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.1.0"
+  }
+}
