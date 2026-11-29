@@ -1,14 +1,14 @@
 # HandlePay launch video
 
-`handlepay-launch.mp4` — 30.5 s, 1920×1080, 30 fps, H.264 + AAC, original synthesized soundtrack (no licensed music).
+`handlepay-launch.mp4` — light theme (lavender/white, navy type), 30.5 s, 1920×1080, 30 fps, H.264 + AAC, original synthesized soundtrack (no licensed music).
 
 | Time | Scene |
 |---|---|
 | 0.0–2.8 | "Messages • *became instant.*" |
-| 2.8–5.0 | "*Payments* didn't." — violet glow rises |
+| 2.8–5.0 | "*Payments* didn't." — lavender glow rises |
 | 5.0–7.4 | A wallet address scrambles in: "Copy. Paste. *Pray.*" — struck through |
 | 7.4–9.4 | "So we *rebuilt* it." |
-| 9.4–11.2 | Brush-H logo reveal → white flash |
+| 9.4–11.2 | Brush-H logo reveal → flash to white |
 | 11.2–13.4 | UI card: farcaster:@alice ✓ → "Pay 25.00 USDC" |
 | 13.4–16.4 | Grid: **Pay → Split → *Schedule*** with Farcaster, Telegram, USDC, split bar |
 | 16.4–19.6 | "Tell AI & *forget it.*" + typed instruction + structured rule chips |

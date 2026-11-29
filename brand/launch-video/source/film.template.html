@@ -3,8 +3,8 @@
 @font-face{font-family:GeistMono;src:url('file:///home/user/handlepay/web/node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');font-weight:100 900}
 @font-face{font-family:Serif;font-style:italic;src:url('file:///tmp/claude-0/video/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2')}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1920px;height:1080px;overflow:hidden;background:#05040f}
-body{font-family:Geist,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#f6f6fc}
+body{font-family:Geist,sans-serif;color:#17134a;-webkit-font-smoothing:antialiased}
 i,.it{font-family:Serif;font-style:italic;font-weight:400;letter-spacing:0}
 #stage{position:absolute;inset:0;overflow:hidden}
 .layer,.scene{position:absolute;inset:0}
@@ -12,14 +12,15 @@ i,.it{font-family:Serif;font-style:italic;font-weight:400;letter-spacing:0}
 .center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .w{display:inline-block;will-change:transform,filter,opacity}
 .card{background:#fff;border-radius:28px;box-shadow:0 30px 80px -30px rgba(68,54,214,.45)}
-.cell{position:absolute;border-right:1px solid rgba(255,255,255,.09);border-bottom:1px solid rgba(255,255,255,.09)}
+.cell{position:absolute;border-right:1px solid rgba(23,19,74,.08);border-bottom:1px solid rgba(23,19,74,.08)}
 </style></head><body><div id="stage">
-<div class="layer" id="bgwhite" style="background:#f7f7fd;opacity:0"></div>
+<div class="layer" id="bgbase" style="background:radial-gradient(70% 60% at 50% 0%,#ffffff 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,#f7f6ff 0%,#ebe8ff 100%)"></div>
+<div class="layer" id="bgwhite" style="background:#ffffff;opacity:0"></div>
 <div class="layer" id="glow"></div>
 
 <!-- S1 -->
 <div class="scene" id="s1"><div class="center" style="font-size:64px;font-weight:500;letter-spacing:-.02em;gap:22px">
-<span class="w" id="s1a">Messages</span><span class="w" id="s1d" style="color:#7d74ff;font-size:40px">•</span><i class="w" id="s1b" style="font-size:72px">became instant.</i></div></div>
+<span class="w" id="s1a">Messages</span><span class="w" id="s1d" style="color:#5b4ff0;font-size:40px">•</span><i class="w" id="s1b" style="font-size:72px">became instant.</i></div></div>
 
 <!-- S2 -->
 <div class="scene" id="s2"><div class="center" style="font-size:72px;font-weight:500;letter-spacing:-.02em;gap:20px">
@@ -27,12 +28,12 @@ i,.it{font-family:Serif;font-style:italic;font-weight:400;letter-spacing:0}
 
 <!-- S3 -->
 <div class="scene" id="s3"><div class="center" style="flex-direction:column;gap:56px">
-<div id="s3addr" style="font-family:GeistMono;font-size:54px;letter-spacing:.02em;color:#d9d6ff;position:relative;white-space:nowrap"></div>
-<div style="display:flex;gap:40px;font-size:44px;color:#9a96c8"><span class="w" id="s3c1">Copy.</span><span class="w" id="s3c2">Paste.</span><i class="w" id="s3c3" style="font-size:52px;color:#fff">Pray.</i></div></div>
-<div id="s3strike" style="position:absolute;left:50%;top:478px;height:6px;border-radius:3px;background:#7d74ff;transform:translateX(-50%);width:0"></div></div>
+<div id="s3addr" style="font-family:GeistMono;font-size:54px;letter-spacing:.02em;color:#2d2869;position:relative;white-space:nowrap"></div>
+<div style="display:flex;gap:40px;font-size:44px;color:#6a6890"><span class="w" id="s3c1">Copy.</span><span class="w" id="s3c2">Paste.</span><i class="w" id="s3c3" style="font-size:52px;color:#17134a">Pray.</i></div></div>
+<div id="s3strike" style="position:absolute;left:50%;top:478px;height:6px;border-radius:3px;background:#5b4ff0;transform:translateX(-50%);width:0"></div></div>
 
 <!-- S4 -->
-<div class="scene" id="s4"><div class="center"><div class="w" id="s4t" style="font-size:76px;font-weight:500;letter-spacing:-.03em;color:#cfcdea">So we <i style="font-size:88px;color:#fff">rebuilt</i> it.</div></div></div>
+<div class="scene" id="s4"><div class="center"><div class="w" id="s4t" style="font-size:76px;font-weight:500;letter-spacing:-.03em;color:#6a6890">So we <i style="font-size:88px;color:#17134a">rebuilt</i> it.</div></div></div>
 
 <!-- S5 -->
 <div class="scene" id="s5"><div class="center"><div id="s5h" class="w">__H_WHITE__</div></div></div>
@@ -58,12 +59,12 @@ i,.it{font-family:Serif;font-style:italic;font-weight:400;letter-spacing:0}
 
 <!-- S9 -->
 <div class="scene" id="s9">
-<div style="position:absolute;left:190px;top:300px;width:2px;height:480px;background:rgba(255,255,255,.14)"><div id="s9prog" style="width:2px;background:#7d74ff;height:0"></div></div>
-<div id="s9dot1" style="position:absolute;left:184px;top:330px;width:14px;height:14px;border-radius:50%;background:#7d74ff"></div>
-<div id="s9dot2" style="position:absolute;left:184px;top:560px;width:14px;height:14px;border-radius:50%;background:#7d74ff"></div>
+<div style="position:absolute;left:190px;top:300px;width:2px;height:480px;background:rgba(23,19,74,.12)"><div id="s9prog" style="width:2px;background:#5b4ff0;height:0"></div></div>
+<div id="s9dot1" style="position:absolute;left:184px;top:330px;width:14px;height:14px;border-radius:50%;background:#5b4ff0"></div>
+<div id="s9dot2" style="position:absolute;left:184px;top:560px;width:14px;height:14px;border-radius:50%;background:#5b4ff0"></div>
 <div class="w" id="s9a" style="position:absolute;left:240px;top:300px;font-size:68px;font-weight:500;letter-spacing:-.03em;line-height:1.1">Get paid by<br><i style="font-size:78px">handle.</i></div>
 <div class="w" id="s9b" style="position:absolute;left:240px;top:530px;font-size:68px;font-weight:500;letter-spacing:-.03em;line-height:1.1">Split it<br><i style="font-size:78px">automatically.</i></div>
-<div class="w" id="s9cap" style="position:absolute;left:244px;top:760px;font-size:24px;color:#9a96c8">Executed on-chain by Reactive Network</div>
+<div class="w" id="s9cap" style="position:absolute;left:244px;top:760px;font-size:24px;color:#6a6890">Executed on-chain by Reactive Network</div>
 <div id="s9cards"></div></div>
 
 <!-- S10 -->
@@ -72,15 +73,15 @@ i,.it{font-family:Serif;font-style:italic;font-weight:400;letter-spacing:0}
 <!-- S11 -->
 <div class="scene" id="s11"><div class="center" style="flex-direction:column;gap:36px">
 <div style="display:flex;align-items:center;gap:30px"><div id="s11h" class="w">__H_WHITE_MED__</div><div id="s11word" style="font-size:112px;font-weight:600;letter-spacing:-.04em;display:flex"></div></div>
-<div class="w" id="s11tag" style="font-size:30px;color:#b7b3e6">Your social identity is your <i style="font-size:36px;color:#fff">payment address.</i></div></div></div>
+<div class="w" id="s11tag" style="font-size:30px;color:#6a6890">Your social identity is your <i style="font-size:36px;color:#17134a">payment address.</i></div></div></div>
 
 <!-- S12 -->
 <div class="scene" id="s12"><div class="center" style="flex-direction:column;gap:26px">
 <i class="w" id="s12a" style="font-size:96px">Now live.</i>
-<div class="w" id="s12b" style="font-size:26px;color:#9a96c8;letter-spacing:.01em">Farcaster · Telegram · USDC · Powered by Reactive Network</div></div></div>
+<div class="w" id="s12b" style="font-size:26px;color:#6a6890;letter-spacing:.01em">Farcaster · Telegram · USDC · Powered by Reactive Network</div></div></div>
 
 <div class="layer" id="flash" style="background:#fff;opacity:0;pointer-events:none"></div>
-<div class="layer" id="fade" style="background:#000;opacity:1;pointer-events:none"></div>
+<div class="layer" id="fade" style="background:#ffffff;opacity:1;pointer-events:none"></div>
 </div>
 <script>
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -102,23 +103,23 @@ const ICONS={fc:`__FC_SVG__`,tg:`__TG_SVG__`,h:`__H_VIOLET_ICON__`};
  for(let r=0;r<4;r++)for(let c=0;c<8;c++)html+=`<div class="cell" style="left:${c*cw}px;top:${r*ch}px;width:${cw}px;height:${ch}px"></div>`;
  const items=[
   [1,0,`<div style="width:150px;height:150px;border-radius:40px;background:#7c65c1;display:grid;place-items:center">${ICONS.fc.replace('SIZE','92')}</div>`],
-  [6,0,`<div style="font-family:GeistMono;font-size:30px;color:#9a91ff">+100.00 USDC</div>`],
-  [0,2,`<div style="width:150px;height:150px;border-radius:50%;background:#2aa3df;display:grid;place-items:center">${ICONS.tg.replace('SIZE','86')}</div>`],
-  [6,2,`<div style="width:220px"><div style="display:flex;height:16px;border-radius:9px;overflow:hidden"><span style="width:70%;background:#fff"></span><span style="width:20%;background:#7d74ff"></span><span style="width:10%;background:#c7c3ff"></span></div><div style="margin-top:12px;font-size:18px;color:#9a96c8;display:flex;justify-content:space-between"><span>70%</span><span>20%</span><span>10%</span></div></div>`],
-  [2,3,`<div style="width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff 0%,#8f86ff 35%,#3a2fb8 75%);box-shadow:0 20px 60px -10px rgba(91,79,240,.8);display:grid;place-items:center;font-size:56px;font-weight:700;color:#fff">$</div>`],
-  [4,0,`<div style="font-size:20px;color:#9a96c8;text-align:center">telegram:@bob<br><span style="font-size:34px;color:#fff;font-weight:600">→ @alice</span></div>`],
+  [5,0,`<div style="font-family:GeistMono;font-size:30px;color:#5b4ff0">+100.00 USDC</div>`],
+  [1,2,`<div style="width:150px;height:150px;border-radius:50%;background:#2aa3df;display:grid;place-items:center">${ICONS.tg.replace('SIZE','86')}</div>`],
+  [5,2,`<div style="width:220px"><div style="display:flex;height:16px;border-radius:9px;overflow:hidden"><span style="width:70%;background:#17134a"></span><span style="width:20%;background:#5b4ff0"></span><span style="width:10%;background:#c7c3ff"></span></div><div style="margin-top:12px;font-size:18px;color:#6a6890;display:flex;justify-content:space-between"><span>70%</span><span>20%</span><span>10%</span></div></div>`],
+  [1,3,`<div style="width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff 0%,#8f86ff 35%,#3a2fb8 75%);box-shadow:0 20px 60px -10px rgba(91,79,240,.8);display:grid;place-items:center;font-size:56px;font-weight:700;color:#fff">$</div>`],
+  [3,0,`<div style="font-size:20px;color:#6a6890;text-align:center">telegram:@bob<br><span style="font-size:34px;color:#17134a;font-weight:600">→ @alice</span></div>`],
   [5,3,`<div>${ICONS.h.replace('SIZE','70')}</div>`],
-  [1,3,`<div style="font-family:GeistMono;font-size:20px;color:#6f6aa6">PaymentSent → Reactive → Callback</div>`],
+  [4,3,`<div style="font-family:GeistMono;font-size:16px;color:#6a6890;white-space:nowrap">PaymentSent → Reactive → Callback</div>`],
  ];
  items.forEach(([c,r,inner],i)=>{html+=`<div class="w s7i" data-i="${i}" style="position:absolute;left:${c*cw}px;top:${r*ch}px;width:${cw}px;height:${ch}px;display:grid;place-items:center">${inner}</div>`});
- html+=`<div style="position:absolute;left:${3*cw}px;top:${1*ch}px;width:${2*cw}px;height:${2*ch}px;border:1px solid rgba(255,255,255,.16);background:rgba(10,8,30,.6);display:grid;place-items:center"><div id="s7word" style="font-size:128px;font-weight:600;letter-spacing:-.04em;position:relative;width:600px;height:160px"></div></div>`;
- html+=`<div style="position:absolute;left:${4.5*cw-430}px;top:${2*ch-430}px;width:860px;height:860px;border-radius:50%;border:1px dashed rgba(255,255,255,.12)"></div>`;
+ html+=`<div style="position:absolute;left:${2*cw}px;top:${1*ch}px;width:${2*cw}px;height:${2*ch}px;border:1px solid rgba(23,19,74,.14);background:rgba(255,255,255,.75);box-shadow:0 40px 90px -50px rgba(68,54,214,.5);display:grid;place-items:center"><div id="s7word" style="font-size:128px;font-weight:600;letter-spacing:-.04em;position:relative;width:600px;height:160px"></div></div>`;
+ html+=`<div style="position:absolute;left:${3*cw-430}px;top:${2*ch-430}px;width:860px;height:860px;border-radius:50%;border:1px dashed rgba(23,19,74,.16)"></div>`;
  g.innerHTML=html;
  $('s7word').innerHTML=['Pay','Split','<i style="font-size:140px">Schedule</i>'].map((w,i)=>`<span class="w s7w" style="position:absolute;inset:0;display:grid;place-items:center">${w}</span>`).join('');
 })();
 // S9 cards
 (function(){const data=[['+100.00 USDC','from telegram:@bob','#efeeff','#d9d5ff'],['20.00 USDC','→ farcaster:@alice','#e6fbf2','#bfeed9'],['16.00 USDC','→ savings','#fff1e6','#ffd9bd'],['Executed','via Reactive Network','#ece9ff','#b9b2ff']];
- $('s9cards').innerHTML=data.map((d,i)=>`<div class="s9c" style="position:absolute;width:420px;height:250px;border-radius:30px;padding:34px;color:#17134a;background:linear-gradient(140deg,${d[2]},${d[3]});box-shadow:0 40px 80px -30px rgba(0,0,0,.6)"><div style="display:flex;justify-content:space-between;align-items:center">${ICONS.h.replace('SIZE','40')}<span style="font-size:18px;font-weight:600;opacity:.6">HandlePay</span></div><div style="position:absolute;left:34px;bottom:34px"><div style="font-size:46px;font-weight:650;letter-spacing:-.03em">${d[0]}</div><div style="font-size:21px;opacity:.7;margin-top:4px">${d[1]}</div></div></div>`).join('')})();
+ $('s9cards').innerHTML=data.map((d,i)=>`<div class="s9c" style="position:absolute;width:420px;height:250px;border-radius:30px;padding:34px;color:#17134a;background:linear-gradient(140deg,${d[2]},${d[3]});box-shadow:0 40px 80px -34px rgba(68,54,214,.45);border:1px solid rgba(255,255,255,.9)"><div style="display:flex;justify-content:space-between;align-items:center">${ICONS.h.replace('SIZE','40')}<span style="font-size:18px;font-weight:600;opacity:.6">HandlePay</span></div><div style="position:absolute;left:34px;bottom:34px"><div style="font-size:46px;font-weight:650;letter-spacing:-.03em">${d[0]}</div><div style="font-size:21px;opacity:.7;margin-top:4px">${d[1]}</div></div></div>`).join('')})();
 // S10 objects + letters
 (function(){const objs=[];for(let i=0;i<22;i++){const k=i%6;let inner;
  if(k===0)inner=`<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8f86ff 40%,#3a2fb8 80%)"></div>`;
@@ -143,7 +144,7 @@ function glow(t){const g=$('glow');let a=0,y=118,c1='91,79,240',spread=60;
  else if(t>=19.6&&t<22.8){a=0.55;y=115}
  else if(t>=22.8&&t<28.4){a=0.85;y=108}
  else if(t>=28.4){a=0.5*(1-seg(t,29.6,30.5));y=112}
- g.style.background=`radial-gradient(${spread}% 55% at 50% ${y}%, rgba(${c1},${a}) 0%, rgba(60,80,255,${a*0.55}) 35%, rgba(5,4,15,0) 70%), radial-gradient(40% 40% at 50% ${y+6}%, rgba(255,255,255,${a*0.35}) 0%, rgba(255,255,255,0) 60%)`}
+ g.style.background=`radial-gradient(${spread}% 55% at 50% ${y}%, rgba(143,134,255,${a*0.75}) 0%, rgba(169,163,255,${a*0.45}) 35%, rgba(246,246,252,0) 70%), radial-gradient(40% 40% at 50% ${y+6}%, rgba(255,255,255,${a*0.5}) 0%, rgba(255,255,255,0) 60%)`}
 
 function render(t){
  // scene visibility
@@ -168,14 +169,14 @@ function render(t){
  // S4
  if(t>=7.4&&t<9.4){const p=E.expo(seg(t,7.5,8.6));const e=$('s4t');e.style.opacity=lerp(0.25,1,p);e.style.filter=`blur(${(1-p)*22}px)`;e.style.transform=`scale(${lerp(1.9,1,p)})`;out(e,seg(t,8.95,9.4),{blur:20})}
  // S5
- if(t>=9.4&&t<11.2){const p=E.out(seg(t,9.5,10.3));const h=$('s5h');h.style.opacity=p;h.style.filter=`blur(${(1-p)*24}px) drop-shadow(0 0 ${lerp(10,60,p)}px rgba(125,116,255,.9))`;
+ if(t>=9.4&&t<11.2){const p=E.out(seg(t,9.5,10.3));const h=$('s5h');h.style.opacity=p;h.style.filter=`blur(${(1-p)*24}px) drop-shadow(0 18px ${lerp(10,50,p)}px rgba(91,79,240,.45))`;
   const z=E.io(seg(t,10.75,11.2));h.style.transform=`scale(${lerp(0.55,1,E.back(clamp(seg(t,9.5,10.4))))*(1+z*7)}) rotate(${lerp(-10,0,p)}deg)`}
  // S6
  if(t>=11.2&&t<13.4){const c=$('s6card');rev(c,E.out(seg(t,11.3,11.9)),{y:40,blur:10,scale:0.92});
   const sw=E.io(seg(t,12.25,12.65));$('s6a').style.opacity=1-sw;$('s6a').style.transform=`translateY(${-sw*20}px)`;$('s6b').style.opacity=sw;$('s6b').style.transform=`translateY(${(1-sw)*20}px)`;
   const z=E.io(seg(t,12.95,13.4));c.style.transform+=` scale(${1-z*0.6})`;c.style.opacity=1-z;}
  // S7
- if(t>=13.4&&t<16.4){const g=$('s7grid');g.style.transform=`translateX(${-lerp(40,200,seg(t,13.4,16.4))}px)`;g.style.opacity=E.out(seg(t,13.4,13.8))*(1-seg(t,16.05,16.4));
+ if(t>=13.4&&t<16.4){const g=$('s7grid');g.style.transform=`translateX(${lerp(50,-50,seg(t,13.4,16.4))}px)`;g.style.opacity=E.out(seg(t,13.4,13.8))*(1-seg(t,16.05,16.4));
   document.querySelectorAll('.s7i').forEach((el,i)=>rev(el,E.out(seg(t,13.5+i*0.12,14.0+i*0.12)),{y:30,scale:0.8}));
   const ws=document.querySelectorAll('.s7w');const T=[[13.7,14.65],[14.65,15.55],[15.55,16.4]];ws.forEach((w,i)=>{const [a,b]=T[i];const pin=E.out(seg(t,a,a+0.35));const po=seg(t,b-0.25,b);rev(w,pin,{y:50});if(t>=b-0.25)out(w,po,{y:-30});if(t<a)w.style.opacity=0})}
  // S8
