@@ -11,7 +11,9 @@
 # the first callback argument), then HandlePayReactive.setAutomation() links them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[ -f .env ] && set -a && . ./.env && set +a
+. script/lib.sh
+load_env
+require_tools forge cast jq
 
 NETWORK="${NETWORK:-sepolia}"
 # Backwards-compatible names from the testnet-only version.
@@ -37,6 +39,10 @@ CRON_TOPIC="${CRON_TOPIC:-0xb49937fb8970e19fd46d48f7e3fb00d659deac0347f79cd7cb54
 : "${REACTIVE_RPC_URL:?set REACTIVE_RPC_URL}"
 : "${USDC_ADDRESS:?set USDC_ADDRESS (copy it from https://developers.circle.com/stablecoins/usdc-contract-addresses)}"
 : "${VERIFIER_ADDRESS:?set VERIFIER_ADDRESS (public address of the backend attestation key)}"
+normalize_key DEPLOYER_PRIVATE_KEY
+normalize_address USDC_ADDRESS
+normalize_address VERIFIER_ADDRESS
+normalize_address CALLBACK_PROXY
 AUTOMATION_FUNDING="${AUTOMATION_FUNDING:-0.02ether}"
 REACTIVE_FUNDING="${REACTIVE_FUNDING:-1ether}"
 PLATFORM_MAX_PER_EXECUTION="${PLATFORM_MAX_PER_EXECUTION:-0}" # USDC base units, 0 = off

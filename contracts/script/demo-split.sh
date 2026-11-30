@@ -5,7 +5,11 @@
 # Prints and records every transaction hash in deployments/demo-transactions.json.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[ -f .env ] && set -a && . ./.env && set +a
+. script/lib.sh
+load_env
+require_tools cast jq
+normalize_key DEMO_PAYER_PRIVATE_KEY
+normalize_key DEMO_RECIPIENT_PRIVATE_KEY
 NETWORK="${NETWORK:-sepolia}"
 D=deployments/${NETWORK}.json
 case "$NETWORK" in
