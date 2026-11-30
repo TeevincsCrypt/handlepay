@@ -16,7 +16,8 @@ export const POST = handler(async (req: Request) => {
   if (!(await consumeNonce("siwe", parsed.nonce))) throw new HttpError(401, "Sign-in request expired. Please try again.");
   const ok = await publicClient.verifySiweMessage({ message, signature: signature as `0x${string}`, domain: env.appDomain(), nonce: parsed.nonce });
   if (!ok) throw new HttpError(401, "Signature does not match this wallet.");
-  await createSession(parsed.address);
+  // Create the profile before the session, so a database problem can't leave a half-signed-in user.
   await db().upsertUser({ wallet_address: parsed.address });
+  await createSession(parsed.address);
   return { address: parsed.address };
 });

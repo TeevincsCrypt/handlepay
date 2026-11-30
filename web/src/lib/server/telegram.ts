@@ -115,8 +115,22 @@ async function completeLink(from: TgUser, chatId: number, code: string) {
   const row = await db().consumeLinkCode(hashCode(code));
   if (!row) return void (await sendMessage(chatId, "This link has expired or was already used. Generate a new one in HandlePay."));
   const handle = normalizeHandle(from.username)!;
+  try {
+    await saveTelegramIdentity(row.wallet_address, from, chatId, handle);
+  } catch (e) {
+    console.error("telegram link failed", e);
+    return void (await sendMessage(chatId, "Linking failed on our side. Please generate a new link in HandlePay (Settings → Link Telegram) and try again."));
+  }
+  await sendMessage(
+    chatId,
+    `✅ Verified <b>telegram:@${esc(handle)}</b> for wallet <code>${shortAddress(row.wallet_address)}</code>.\n\nReturn to HandlePay to register it on-chain so people can pay @${esc(handle)}.`,
+    linkButtons("Back to HandlePay", "/onboarding"),
+  );
+}
+
+async function saveTelegramIdentity(wallet: string, from: TgUser, chatId: number, handle: string) {
   await db().upsertIdentity({
-    wallet_address: row.wallet_address,
+    wallet_address: wallet,
     platform: "telegram",
     platform_user_id: String(from.id),
     normalized_handle: handle,
@@ -126,11 +140,6 @@ async function completeLink(from: TgUser, chatId: number, code: string) {
     verified_at: new Date().toISOString(),
     metadata: { chat_id: chatId },
   });
-  await sendMessage(
-    chatId,
-    `✅ Verified <b>telegram:@${esc(handle)}</b> for wallet <code>${shortAddress(row.wallet_address)}</code>.\n\nReturn to HandlePay to register it on-chain so people can pay @${esc(handle)}.`,
-    linkButtons("Back to HandlePay", "/onboarding"),
-  );
 }
 
 async function listAutomations(chatId: number, wallet: Address) {

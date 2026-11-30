@@ -139,6 +139,11 @@ class SupabaseStore implements Store {
     );
   }
   async upsertIdentity(i: Omit<IdentityRow, "id">) {
+    // The profile row must exist first (linked_identities.wallet_address → users). Never overwrites it.
+    const { error: userErr } = await this.sb
+      .from("users")
+      .upsert({ wallet_address: lc(i.wallet_address) }, { onConflict: "wallet_address", ignoreDuplicates: true });
+    if (userErr) throw new Error(dbErrorMessage(userErr));
     // One row per (platform, platform_user_id); a handle can only be held by one account.
     await this.sb.from("linked_identities").delete().eq("platform", i.platform).eq("normalized_handle", i.normalized_handle).neq("platform_user_id", i.platform_user_id);
     await this.sb.from("linked_identities").delete().eq("platform", i.platform).eq("wallet_address", lc(i.wallet_address)).neq("platform_user_id", i.platform_user_id);
