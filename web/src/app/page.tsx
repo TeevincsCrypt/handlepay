@@ -391,7 +391,7 @@ function Automations() {
         {[
           ["2", "Social networks", "Farcaster & Telegram"],
           ["5", "Recipients per split", "percent or fixed"],
-          ["60s", "Shortest schedule", "Reactive Cron"],
+          ["~2 min", "Schedule checks", "Reactive Cron"],
           ["0", "Keys held by the AI", "you sign every action"],
         ].map(([v, k, s]) => (
           <div key={k}>
@@ -457,7 +457,7 @@ function ReactiveHub() {
           {[
             ["Origin", `Someone pays you through HandlePay. The router emits PaymentSent on ${config.networkName}.`],
             ["Reactive", "HandlePayReactive matches it against a mirror of your rules and emits a Callback."],
-            ["Callback", "HandlePayAutomation verifies the callback proxy and ReVM ID, re-checks every cap, then pays out."],
+            ["Callback", "HandlePayAutomation verifies the callback proxy and that the request came from HandlePay’s reactive contract, re-checks every cap, then pays out."],
           ].map(([t, b], i) => (
             <li key={t} className="rounded-2xl border border-white bg-white/80 p-5 backdrop-blur">
               <span className={`grid size-7 place-items-center rounded-full text-xs font-semibold text-white ${i === 1 ? "bg-accent" : "bg-ink"}`}>{i + 1}</span>

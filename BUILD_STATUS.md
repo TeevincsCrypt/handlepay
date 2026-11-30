@@ -6,9 +6,9 @@ _Last updated: 2026-11-29_
 
 | Area | Status |
 |---|---|
-| Smart contracts (4) | ✅ Written, 64/64 Foundry tests passing (incl. mainnet guard rails: emergency pause, platform cap) |
+| Smart contracts (4) | ✅ Written, 68/68 Foundry tests passing (incl. mainnet guard rails: emergency pause, platform cap) |
 | Network support | ✅ `base` / `ethereum` mainnet + Reactive mainnet, or `sepolia` + Lasna — one setting (`NETWORK` / `NEXT_PUBLIC_NETWORK`) |
-| Reactive integration (subscriptions, ReVM rule mirror, Cron, callbacks) | ✅ Implemented + simulated end-to-end in tests · ⛔ **not yet deployed** |
+| Reactive integration (Reactive Omni: system-contract subscriptions, rule mirror, Cron, `requestCallbackV_1_0`) | ✅ Implemented on the official `reactive-lib-omni`, simulated end-to-end in tests · ⛔ **not yet deployed** |
 | Web app (all pages + API) | ✅ Builds (`next build`), exercised end-to-end against a local chain |
 | UI redesign (lavender fintech system, new landing page) | ✅ Tokens in `web/src/app/globals.css`; landing rebuilt; all app pages re-themed and re-verified in the browser |
 | AI assistant (Groq structured outputs + validation) | ✅ Implemented · ⏳ needs `GROQ_API_KEY` to run |
@@ -22,9 +22,9 @@ _Last updated: 2026-11-29_
 **Contracts** (`contracts/src`)
 - `HandleRegistry` — verified identity → wallet; EIP-712 attestations from the verifier, must be submitted by the attested wallet; nonce + deadline; Farcaster/Telegram namespaces separate; handle rename / takeover handling; unregister.
 - `HandlePayRouter` — pay by handle (resolved on-chain) or wallet with identity pinning; stores every payment; emits `PaymentSent` (origin event).
-- `HandlePayAutomation` — Reactive callback contract: split rules (bps or fixed legs, ≤ 5, ≤ 100%), scheduled rules (≥ 60 s interval), per-execution / lifetime / max-executions / daily caps, pause / resume / cancel / pauseAll, atomic execution with readable failure events, duplicate protection, callback-proxy + ReVM ID authentication, `requiredAllowance()` for capped approvals, `RuleSync` mirror events.
-- `HandlePayReactive` — subscribes to `PaymentSent`, `RuleSync` and a system Cron topic; maintains a rule mirror in ReVM; emits `executeSplit` / `executeScheduled` callbacks with in-flight throttling and retry.
-- Tests: registry (14), router (7), automation incl. all permission tests from the brief (29), reactive incl. full origin → `react()` → `Callback` → destination flows for splits and Cron schedules, foreign ReVM ID rejection, pause propagation (8).
+- `HandlePayAutomation` — Reactive callback contract: split rules (bps or fixed legs, ≤ 5, ≤ 100%), scheduled rules (≥ 60 s interval), per-execution / lifetime / max-executions / daily caps, pause / resume / cancel / pauseAll, atomic execution with readable failure events, duplicate protection, callback-proxy + reactive-contract authentication (`onlyServiceProvider` + `onlyCallbackSender`), owner emergency pause and platform cap, `requiredAllowance()` for capped approvals, `RuleSync` mirror events.
+- `HandlePayReactive` — subscribes to `PaymentSent`, `RuleSync` and a system Cron topic; maintains a rule mirror; requests `executeSplit` / `executeScheduled` callbacks with in-flight throttling and retry.
+- Tests (68): registry (14), router (7), automation incl. all permission tests from the brief (29), safeguards (6), reactive (12) incl. full origin → `react()` (from the system contract) → `requestCallbackV_1_0` → callback-proxy delivery for splits and Cron schedules, rejection of callbacks from other reactive contracts, `onlySystem`, subscription management, pause propagation.
 - `script/deploy.sh` (with preflight: chain ids, callback proxy has code, USDC decimals) and `script/demo-split.sh` (live Workflow A, records hashes to `deployments/demo-transactions.json`).
 
 **Web** (`web/`)
@@ -69,6 +69,6 @@ _None yet._ They will be produced by `contracts/script/demo-split.sh` and record
 
 - Split triggers are payments made **through HandlePayRouter** (pay-by-handle). Arbitrary USDC transfers to your wallet don’t trigger rules (that would need per-wallet dynamic subscriptions).
 - “Monthly” schedules are fixed 30-day intervals (the contract uses fixed intervals). Payments run at the first Cron tick after they are due.
-- The ReVM rule mirror uses the Reactive block timestamp as a coarse filter; the destination contract is authoritative and the mirror re-syncs after every execution or skip.
+- The reactive rule mirror uses the Reactive block timestamp as a coarse filter; the destination contract is authoritative and the mirror re-syncs after every execution or skip.
 - Activity indexing scans logs from `NEXT_PUBLIC_DEPLOY_BLOCK` on each request (10 s cache). Fine for a testnet demo; a production deployment would persist an index.
 - Coinbase Wallet SDK analytics calls fail in restricted networks (harmless console noise).

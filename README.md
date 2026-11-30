@@ -20,36 +20,40 @@ Built for the [Reactive Omni Buildathon 2026](https://dorahacks.io/hackathon/rea
 | **Scheduled payments** | “Pay @designer 50 USDC every month.” Driven by Reactive Network’s native **Cron** events; due-ness is enforced on-chain. |
 | **Telegram bot** | `/link`, `/balance`, `/pay @alice 5`, `/automations`, natural-language instructions and payment notifications. Money actions always open a preview you sign in HandlePay. |
 
-## Architecture
+## Architecture (Reactive Omni)
 
 ```
-          Ethereum Sepolia (origin + destination)                     Reactive Lasna
- ┌───────────────────────────────────────────────────────┐      ┌──────────────────────────┐
- │ HandleRegistry      verified handle → wallet          │      │ HandlePayReactive        │
- │                     (EIP-712 attestation + tx from    │      │  subscribes to:          │
- │                      the wallet itself)               │      │   • PaymentSent  ────────┼──┐
- │                                                       │      │   • RuleSync     ────────┼─┐│
- │ HandlePayRouter     pay(handle) ── emits PaymentSent ─┼─────▶│   • Cron (system)        │ ││
- │                                                       │      │  mirrors rules in ReVM,  │ ││
- │ HandlePayAutomation rules, caps, allowance-funded     │      │  evaluates triggers,     │ ││
- │   createSplitRule / createScheduledRule  ── RuleSync ─┼─────▶│  emits Callback(...)     │ ││
- │   executeSplit / executeScheduled  ◀── callback proxy ┼──────┤                          │ ││
- │   (authorizedSenderOnly + rvmIdOnly, dedupe, caps)    │      └──────────────────────────┘ ││
- └───────────────────────────────────────────────────────┘                                   ││
+        Base / Ethereum (origin + destination)                    Reactive Network (mainnet 1597)
+ ┌───────────────────────────────────────────────────────┐      ┌───────────────────────────────┐
+ │ HandleRegistry      verified handle → wallet          │      │ HandlePayReactive             │
+ │                     (EIP-712 attestation + tx from    │      │  SYSTEM.subscribe(...):       │
+ │                      the wallet itself)               │      │   • PaymentSent  ─────────────┼──┐
+ │                                                       │      │   • RuleSync     ─────────────┼─┐│
+ │ HandlePayRouter     pay(handle) ── emits PaymentSent ─┼─────▶│   • Cron100 (legacy address)  │ ││
+ │                                                       │      │  react() onlySystem: mirrors  │ ││
+ │ HandlePayAutomation rules, caps, allowance-funded     │      │  rules, evaluates triggers,   │ ││
+ │   createSplitRule / createScheduledRule  ── RuleSync ─┼─────▶│  SYSTEM.requestCallbackV_1_0  │ ││
+ │   executeSplit / executeScheduled  ◀── callback proxy ┼──────┤                               │ ││
+ │   (onlyServiceProvider + onlyCallbackSender, caps)    │      └───────────────────────────────┘ ││
+ └───────────────────────────────────────────────────────┘                                        ││
 ```
+
+Built on the current **Reactive Omni** model and the official [`reactive-lib-omni`](https://github.com/Reactive-Network/reactive-lib-omni) (vendored unmodified in `contracts/lib/reactive-lib-omni`).
 
 1. **Origin event** — someone pays you through `HandlePayRouter`; it records the payment and emits `PaymentSent(paymentId, from, to, token, amount, …)`.
-2. **Reactive** — `HandlePayReactive` (Lasna) receives the log in its ReVM, looks up your mirrored split rules (kept in sync from `RuleSync` events) and emits `Callback(11155111, HandlePayAutomation, gas, executeSplit(rvmId, ruleId, paymentId))`.
-3. **Callback** — Reactive’s callback proxy calls `HandlePayAutomation.executeSplit`. The contract checks the caller is the callback proxy and the ReVM ID is its own deployer, re-reads the payment from the router (so a callback can’t invent a payment), rejects duplicates, enforces per-execution / lifetime / daily caps and pulls the split from your wallet using the **capped allowance** you granted — atomically (no partial splits).
+2. **Reactive** — the system contract (`0x8888…8888`) calls `HandlePayReactive.react()` (guarded by `onlySystem`). It looks up your mirrored split rules (kept in sync from `RuleSync` events) and calls `SYSTEM.requestCallbackV_1_0({chainId, recipient: HandlePayAutomation, gasLimit, payload: executeSplit(address(0), ruleId, paymentId)})`.
+3. **Callback** — Reactive's callback proxy calls `HandlePayAutomation.executeSplit`, with the first argument replaced by the requesting reactive contract's address. The contract checks the caller is the callback proxy (`onlyServiceProvider`) and the injected address is HandlePayReactive (`onlyCallbackSender`), re-reads the payment from the router (so a callback can't invent a payment), rejects duplicates, enforces per-execution / lifetime / daily / platform caps and pulls the split from your wallet using the **capped allowance** you granted — atomically (no partial splits).
 4. The destination emits `RuleSync` again, which flows back into the reactive mirror (a closed loop).
 
-**Scheduled payments** use Reactive’s system **Cron** topic (default `Cron10`, `keccak256("Cron10(uint256)")`). On each tick the reactive contract emits `executeScheduled(rvmId, [due rule ids])` for rules its mirror considers due (with in-flight throttling and retry). The destination enforces `block.timestamp >= nextExecution`, advances the schedule, and never back-pays missed periods. No off-chain timer is involved.
+**Scheduled payments** use Reactive's **Cron** events (default `Cron100` ≈ every 100 s, emitted from the legacy system address `0x…fffFfF`). On each tick the reactive contract requests `executeScheduled(address(0), [due rule ids])` for rules its mirror considers due (with in-flight throttling and retry). The destination enforces `block.timestamp >= nextExecution`, advances the schedule, and never back-pays missed periods. No off-chain timer is involved.
+
+**Deployment order (Omni):** Registry → Router → HandlePayReactive → HandlePayAutomation(callbackProxy, reactive) → `HandlePayReactive.setAutomation(automation)`. `contracts/script/deploy.sh` does all of it.
 
 ### Security model
 
 - Identities: a handle is never trusted because it exists. Farcaster = Sign In With Farcaster (custody / auth-address signature, verified against the IdRegistry) **and** the connected wallet must be one of the FID’s verified addresses (Neynar) or its custody address. Telegram = one-time, 10-minute, single-use deep-link code delivered to the bot by Telegram (webhook authenticated with `secret_token`). Only then does the backend sign an EIP-712 attestation, which `HandleRegistry.register` accepts **only when sent by the attested wallet**.
 - Funds: non-custodial. Automations spend through an ERC-20 allowance equal to `requiredAllowance()` (sum of the remaining caps of your rules) — never unlimited.
-- Callbacks: `authorizedSenderOnly` (callback proxy) + `rvmIdOnly` (ReVM ID = deployer), replay/duplicate protection per `(ruleId, paymentId)`, schedule due-ness on-chain, `nonReentrant`, `SafeERC20`.
+- Callbacks: `onlyServiceProvider` (callback proxy) + `onlyCallbackSender` (injected address = HandlePayReactive, immutable), replay/duplicate protection per `(ruleId, paymentId)`, schedule due-ness on-chain, `nonReentrant`, `SafeERC20`, owner emergency pause and platform cap.
 - AI: structured outputs only (`InstructionSchema`), deterministic server validation (`web/src/lib/server/plan.ts`), and contract-level validation again. The model can’t execute anything.
 - Users can pause, resume, cancel, `pauseAll`, set a daily limit, and revoke allowances from Settings.
 
@@ -74,8 +78,8 @@ One setting selects the network: `NETWORK` in `contracts/.env` and `NEXT_PUBLIC_
 | `sepolia` | Ethereum Sepolia (11155111) | Reactive Lasna (5318007) | testnet |
 
 - **USDC:** Circle's native USDC for the chosen network, copied from https://developers.circle.com/stablecoins/usdc-contract-addresses (`deploy.sh` checks the symbol and 6 decimals). Sepolia default: `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`.
-- **Callback proxy:** from https://dev.reactive.network → Origins & Destinations; `deploy.sh` refuses an address with no code.
-- **Reactive system contract:** `0x0000000000000000000000000000000000fffFfF`.
+- **Callback proxies** (from https://dev.reactive.network → Origins & Destinations, built into `deploy.sh`): Base `0xCc780DdE33f56f55dE778D42c930959374a4a068`, Ethereum `0xFCE1F192F489c988392aBC16E91e359d540d94Fe`, Sepolia `0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4`. `deploy.sh` refuses an address with no code.
+- **Reactive system contract (Omni):** `0x8888888888888888888888888888888888888888`; Cron events come from the legacy address `0x0000000000000000000000000000000000fffFfF`.
 - **Mainnet guard rails:** owner-only emergency `pause()` on the router and automation contracts (users can still cancel their rules), and `setPlatformMaxPerExecution` (beta cap per automation run). `deploy.sh` requires typing `mainnet` before spending real funds.
 
 ## Running it
@@ -88,13 +92,13 @@ One setting selects the network: `NETWORK` in `contracts/.env` and `NEXT_PUBLIC_
 cd contracts
 npm install                      # OpenZeppelin
 forge test
-cp .env.example .env             # set NETWORK, DEPLOYER_PRIVATE_KEY, VERIFIER_ADDRESS, USDC_ADDRESS, CALLBACK_PROXY, …
+cp .env.example .env             # set NETWORK, DEPLOYER_PRIVATE_KEY, VERIFIER_ADDRESS, USDC_ADDRESS
 ./script/deploy.sh               # deploys 3 contracts on the origin chain + 1 on Reactive, writes deployments/<NETWORK>.json
 ```
 
-You need Sepolia ETH for the deployer, and lREACT on Lasna (obtained by sending Sepolia ETH to the Lasna faucet contract listed in the Reactive docs). The **same key** must deploy on both chains: it becomes the ReVM ID that callbacks are authenticated against.
+The deployer needs native gas on the origin chain and REACT on Reactive Network (testnet: send Sepolia ETH to the Lasna faucet `0x9b9BB25f1A81078C544C829c5EB7822d747Cf434`, 1 ETH → 100 lREACT). The deployer key owns every contract (pause, caps, linking).
 
-`lib/forge-std` and `src/reactive-lib` are minimal API-compatible copies vendored because the bootstrap environment had no GitHub access; see the READMEs in those folders for swapping in upstream.
+`lib/reactive-lib-omni` is the official Reactive Omni library, vendored unmodified; `lib/forge-std` is a minimal API-compatible subset. See the READMEs in those folders for installing upstream.
 
 Live proof of Workflow A (creates a real 70/20/10 rule, pays 1 USDC, waits for the Reactive callback, records every tx hash):
 

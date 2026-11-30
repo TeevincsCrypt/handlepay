@@ -15,6 +15,7 @@ abstract contract HandlePayBase is Test {
     uint256 verifierKey = 0xA11CE;
     address verifier;
     address callbackProxy = address(0xC0FFEE);
+    address reactiveSender; // HandlePayReactive address authorized on the automation contract
     address alice;
     address bob;
     address carol;
@@ -36,11 +37,12 @@ abstract contract HandlePayBase is Test {
         dave = makeAddr("dave");
         savings = makeAddr("savings");
         invest = makeAddr("invest");
+        reactiveSender = makeAddr("handlepay-reactive");
 
         usdc = new MockUSDC();
         registry = new HandleRegistry(address(this), verifier);
         router = new HandlePayRouter(address(this), registry, address(usdc));
-        automation = new HandlePayAutomation(callbackProxy, address(this), router, address(usdc));
+        automation = new HandlePayAutomation(payable(callbackProxy), reactiveSender, address(this), router, address(usdc));
 
         usdc.mint(alice, 10_000 * USDC_UNIT);
         usdc.mint(bob, 10_000 * USDC_UNIT);

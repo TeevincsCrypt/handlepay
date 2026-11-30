@@ -6,7 +6,8 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {AbstractCallback} from "reactive-lib/abstract-base/AbstractCallback.sol";
+import {AbstractCallback} from "@reactive/src/base/AbstractCallback.sol";
+import {IPayable} from "@reactive/src/interfaces/IPayable.sol";
 import {HandlePayRouter} from "./HandlePayRouter.sol";
 
 /// @title HandlePayAutomation
@@ -132,9 +133,18 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard,
     error NameTooLong();
     error ExceedsPlatformLimit();
 
-    constructor(address callbackProxy, address initialOwner, HandlePayRouter router_, address usdc)
+    /// @param callbackProxy Reactive callback proxy on this chain (bills callbacks, sole caller of callbacks).
+    /// @param reactiveSender The HandlePayReactive contract on Reactive Network — the only reactive contract
+    ///        whose callbacks are accepted. Immutable: deploy HandlePayReactive first.
+    constructor(
+        address payable callbackProxy,
+        address reactiveSender,
+        address initialOwner,
+        HandlePayRouter router_,
+        address usdc
+    )
         payable
-        AbstractCallback(callbackProxy)
+        AbstractCallback(IPayable(callbackProxy), reactiveSender)
         Ownable(initialOwner)
     {
         router = router_;
@@ -163,6 +173,11 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard,
 
     function unpause() external onlyOwner {
         _unpause();
+    }
+
+    /// @notice Settle any outstanding callback debt with the callback proxy from this contract's balance.
+    function coverDebt() external {
+        _coverDebt();
     }
 
     /// @notice Withdraw native balance not needed for callback debt (deployer housekeeping).
@@ -292,11 +307,12 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard,
 
     /// @notice Callback from Reactive Network after a `PaymentSent` origin event matched a
     ///         split rule in the reactive contract's ReVM. Re-validates everything on-chain.
-    /// @param rvmId Overwritten by Reactive with the ReVM ID of the reactive contract.
-    function executeSplit(address rvmId, uint256 ruleId, uint256 paymentId)
+    /// @param reactiveSender Overwritten by Reactive Network with the address of the reactive
+    ///        contract that requested the callback; must be HandlePayReactive.
+    function executeSplit(address reactiveSender, uint256 ruleId, uint256 paymentId)
         external
-        authorizedSenderOnly
-        rvmIdOnly(rvmId)
+        onlyServiceProvider
+        onlyCallbackSender(reactiveSender)
         nonReentrant
         whenNotPaused
     {
@@ -327,10 +343,10 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard,
     }
 
     /// @notice Callback from Reactive Network on a Cron tick. Executes the rules that are due.
-    function executeScheduled(address rvmId, uint256[] calldata ruleIds)
+    function executeScheduled(address reactiveSender, uint256[] calldata ruleIds)
         external
-        authorizedSenderOnly
-        rvmIdOnly(rvmId)
+        onlyServiceProvider
+        onlyCallbackSender(reactiveSender)
         nonReentrant
         whenNotPaused
     {

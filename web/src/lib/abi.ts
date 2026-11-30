@@ -1247,6 +1247,11 @@ export const handlePayAutomationAbi = [
       {
         "name": "callbackProxy",
         "type": "address",
+        "internalType": "address payable"
+      },
+      {
+        "name": "reactiveSender",
+        "type": "address",
         "internalType": "address"
       },
       {
@@ -1328,6 +1333,32 @@ export const handlePayAutomationAbi = [
         "name": "",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "_CALLBACK_SENDER",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "_SERVICE_PROVIDER",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IPayable"
       }
     ],
     "stateMutability": "view"
@@ -1513,7 +1544,7 @@ export const handlePayAutomationAbi = [
     "name": "executeScheduled",
     "inputs": [
       {
-        "name": "rvmId",
+        "name": "reactiveSender",
         "type": "address",
         "internalType": "address"
       },
@@ -1531,7 +1562,7 @@ export const handlePayAutomationAbi = [
     "name": "executeSplit",
     "inputs": [
       {
-        "name": "rvmId",
+        "name": "reactiveSender",
         "type": "address",
         "internalType": "address"
       },
@@ -1763,7 +1794,7 @@ export const handlePayAutomationAbi = [
     "name": "pay",
     "inputs": [
       {
-        "name": "amount",
+        "name": "amount_",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -2419,6 +2450,22 @@ export const handlePayAutomationAbi = [
   },
   {
     "type": "error",
+    "name": "CallbackNotAuthorized",
+    "inputs": [
+      {
+        "name": "sender_",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "expectedSender_",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "EnforcedPause",
     "inputs": []
   },
@@ -2431,6 +2478,22 @@ export const handlePayAutomationAbi = [
     "type": "error",
     "name": "ExpectedPause",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InsufficientFunds",
+    "inputs": [
+      {
+        "name": "required_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "available_",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
   },
   {
     "type": "error",
@@ -2466,6 +2529,22 @@ export const handlePayAutomationAbi = [
     "type": "error",
     "name": "NameTooLong",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotAuthorized",
+    "inputs": [
+      {
+        "name": "sender_",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "provider_",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
   },
   {
     "type": "error",
@@ -2522,6 +2601,11 @@ export const handlePayAutomationAbi = [
   },
   {
     "type": "error",
+    "name": "TransferFailed",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "UnsupportedToken",
     "inputs": []
   }
@@ -2543,11 +2627,6 @@ export const handlePayReactiveAbi = [
       },
       {
         "name": "router_",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "automation_",
         "type": "address",
         "internalType": "address"
       },
@@ -2652,6 +2731,19 @@ export const handlePayReactiveAbi = [
   },
   {
     "type": "function",
+    "name": "_SERVICE_PROVIDER",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IPayable"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "automation",
     "inputs": [],
     "outputs": [
@@ -2672,6 +2764,19 @@ export const handlePayReactiveAbi = [
   },
   {
     "type": "function",
+    "name": "cronEnabled",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "cronTopic",
     "inputs": [],
     "outputs": [
@@ -2679,19 +2784,6 @@ export const handlePayReactiveAbi = [
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "deployer",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
       }
     ],
     "stateMutability": "view"
@@ -2724,10 +2816,23 @@ export const handlePayReactiveAbi = [
   },
   {
     "type": "function",
+    "name": "owner",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "pay",
     "inputs": [
       {
-        "name": "amount",
+        "name": "amount_",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -2740,37 +2845,37 @@ export const handlePayReactiveAbi = [
     "name": "react",
     "inputs": [
       {
-        "name": "log",
+        "name": "log_",
         "type": "tuple",
         "internalType": "struct IReactive.LogRecord",
         "components": [
           {
-            "name": "chain_id",
+            "name": "chainId",
             "type": "uint256",
             "internalType": "uint256"
           },
           {
-            "name": "_contract",
+            "name": "contractAddress",
             "type": "address",
             "internalType": "address"
           },
           {
-            "name": "topic_0",
+            "name": "topic0",
             "type": "uint256",
             "internalType": "uint256"
           },
           {
-            "name": "topic_1",
+            "name": "topic1",
             "type": "uint256",
             "internalType": "uint256"
           },
           {
-            "name": "topic_2",
+            "name": "topic2",
             "type": "uint256",
             "internalType": "uint256"
           },
           {
-            "name": "topic_3",
+            "name": "topic3",
             "type": "uint256",
             "internalType": "uint256"
           },
@@ -2780,27 +2885,27 @@ export const handlePayReactiveAbi = [
             "internalType": "bytes"
           },
           {
-            "name": "block_number",
+            "name": "blockNumber",
             "type": "uint256",
             "internalType": "uint256"
           },
           {
-            "name": "op_code",
+            "name": "opCode",
             "type": "uint256",
             "internalType": "uint256"
           },
           {
-            "name": "block_hash",
+            "name": "blockHash",
             "type": "uint256",
             "internalType": "uint256"
           },
           {
-            "name": "tx_hash",
+            "name": "txHash",
             "type": "uint256",
             "internalType": "uint256"
           },
           {
-            "name": "log_index",
+            "name": "logIndex",
             "type": "uint256",
             "internalType": "uint256"
           }
@@ -2905,6 +3010,19 @@ export const handlePayReactiveAbi = [
   },
   {
     "type": "function",
+    "name": "setAutomation",
+    "inputs": [
+      {
+        "name": "automation_",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "setCronSubscription",
     "inputs": [
       {
@@ -2921,7 +3039,7 @@ export const handlePayReactiveAbi = [
     "name": "splitRulesOf",
     "inputs": [
       {
-        "name": "owner",
+        "name": "owner_",
         "type": "address",
         "internalType": "address"
       }
@@ -2949,32 +3067,76 @@ export const handlePayReactiveAbi = [
     "stateMutability": "view"
   },
   {
+    "type": "function",
+    "name": "withdraw",
+    "inputs": [
+      {
+        "name": "to",
+        "type": "address",
+        "internalType": "address payable"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "event",
+    "name": "AutomationSet",
+    "inputs": [
+      {
+        "name": "automation",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
     "type": "event",
     "name": "Callback",
     "inputs": [
       {
-        "name": "chain_id",
+        "name": "chainId_",
         "type": "uint256",
         "indexed": true,
         "internalType": "uint256"
       },
       {
-        "name": "_contract",
+        "name": "contract_",
         "type": "address",
         "indexed": true,
         "internalType": "address"
       },
       {
-        "name": "gas_limit",
+        "name": "gasLimit_",
         "type": "uint64",
         "indexed": true,
         "internalType": "uint64"
       },
       {
-        "name": "payload",
+        "name": "payload_",
         "type": "bytes",
         "indexed": false,
         "internalType": "bytes"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "CronSubscriptionChanged",
+    "inputs": [
+      {
+        "name": "enabled",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
       }
     ],
     "anonymous": false
@@ -3068,7 +3230,54 @@ export const handlePayReactiveAbi = [
   },
   {
     "type": "error",
-    "name": "OnlyDeployer",
+    "name": "AutomationAlreadySet",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InsufficientFunds",
+    "inputs": [
+      {
+        "name": "required_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "available_",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NotAuthorized",
+    "inputs": [
+      {
+        "name": "sender_",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "provider_",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "OnlyOwner",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "TransferFailed",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ZeroAddress",
     "inputs": []
   }
 ] as const;

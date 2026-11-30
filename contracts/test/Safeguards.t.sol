@@ -41,7 +41,7 @@ contract SafeguardsTest is HandlePayBase {
         automation.pause();
         vm.prank(callbackProxy);
         vm.expectRevert();
-        automation.executeSplit(address(this), id, pid);
+        automation.executeSplit(reactiveSender, id, pid);
         HandlePayAutomation.LegInput[] memory legs = new HandlePayAutomation.LegInput[](1);
         legs[0] = _leg(carol, 2000, 0);
         vm.prank(bob);
@@ -59,7 +59,7 @@ contract SafeguardsTest is HandlePayBase {
         automation.pause();
         automation.unpause();
         vm.prank(callbackProxy);
-        automation.executeSplit(address(this), id, pid);
+        automation.executeSplit(reactiveSender, id, pid);
         assertEq(usdc.balanceOf(carol), 10 * USDC_UNIT);
     }
 
@@ -80,7 +80,7 @@ contract SafeguardsTest is HandlePayBase {
         automation.setPlatformMaxPerExecution(5 * USDC_UNIT);
         uint256 pid = _pay(alice, bob, 50 * USDC_UNIT); // 20% = 10 > 5
         vm.prank(callbackProxy);
-        automation.executeSplit(address(this), id, pid);
+        automation.executeSplit(reactiveSender, id, pid);
         assertEq(usdc.balanceOf(carol), 0);
     }
 }

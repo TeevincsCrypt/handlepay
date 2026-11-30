@@ -4,16 +4,18 @@ pragma solidity ^0.8.28;
 import {HandlePayBase} from "./Base.t.sol";
 import {HandlePayAutomation} from "../src/HandlePayAutomation.sol";
 import {MockUSDC} from "./mocks/MockUSDC.sol";
+import {AbstractPayer} from "@reactive/src/base/AbstractPayer.sol";
+import {AbstractCallback} from "@reactive/src/base/AbstractCallback.sol";
 
 contract HandlePayAutomationTest is HandlePayBase {
-    address rvm; // ReVM ID == deployer of the reactive contract == deployer of automation
+    address rvm; // address Reactive injects as the first callback argument (the reactive contract)
 
     event ExecutionSkipped(uint256 indexed ruleId, uint256 indexed paymentId, string reason);
     event ExecutionFailed(uint256 indexed ruleId, uint256 indexed paymentId, string reason);
 
     function setUp() public override {
         super.setUp();
-        rvm = address(this);
+        rvm = reactiveSender;
     }
 
     // ------------------------------------------------------------ helpers
@@ -129,7 +131,7 @@ contract HandlePayAutomationTest is HandlePayBase {
         uint256 ruleId = _bobSplit();
         uint256 pid = _pay(alice, bob, 100 * USDC_UNIT);
         vm.prank(alice);
-        vm.expectRevert(bytes("Authorized sender only"));
+        vm.expectRevert(abi.encodeWithSelector(AbstractPayer.NotAuthorized.selector, alice, callbackProxy));
         automation.executeSplit(rvm, ruleId, pid);
     }
 
@@ -137,7 +139,7 @@ contract HandlePayAutomationTest is HandlePayBase {
         uint256 ruleId = _bobSplit();
         uint256 pid = _pay(alice, bob, 100 * USDC_UNIT);
         vm.prank(callbackProxy);
-        vm.expectRevert(bytes("Authorized RVM ID only"));
+        vm.expectRevert(abi.encodeWithSelector(AbstractCallback.CallbackNotAuthorized.selector, alice, reactiveSender));
         automation.executeSplit(alice, ruleId, pid);
     }
 
@@ -341,7 +343,7 @@ contract HandlePayAutomationTest is HandlePayBase {
         uint256[] memory ids = new uint256[](1);
         ids[0] = ruleId;
         vm.prank(bob);
-        vm.expectRevert(bytes("Authorized sender only"));
+        vm.expectRevert(abi.encodeWithSelector(AbstractPayer.NotAuthorized.selector, bob, callbackProxy));
         automation.executeScheduled(rvm, ids);
     }
 

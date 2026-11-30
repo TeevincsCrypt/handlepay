@@ -4,7 +4,7 @@ out = "out"
 test = "test"
 script = "script"
 libs = ["node_modules", "lib"]
-solc_version = "0.8.28"
+solc_version = "0.8.30"
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
@@ -12,7 +12,7 @@ via_ir = false
 remappings = [
   "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
   "forge-std/=lib/forge-std/src/",
-  "reactive-lib/=src/reactive-lib/",
+  "@reactive/src/=lib/reactive-lib-omni/src/",
 ]
 fs_permissions = [{ access = "read-write", path = "./deployments" }]
 
