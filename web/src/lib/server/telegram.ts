@@ -95,7 +95,7 @@ export async function handleUpdate(update: TgUpdate) {
 
     if (cmd === "/balance") {
       const bal = await usdcBalance(wallet);
-      return void (await sendMessage(chatId, `Wallet <code>${shortAddress(wallet)}</code> holds <b>${formatUsdc(bal)} USDC</b> on Sepolia.`));
+      return void (await sendMessage(chatId, `Wallet <code>${shortAddress(wallet)}</code> holds <b>${formatUsdc(bal)} USDC</b> on ${config.networkName}.`));
     }
     if (cmd === "/automations") return await listAutomations(chatId, wallet);
     if (cmd === "/pay") return await preparePay(chatId, wallet, rest);
@@ -162,7 +162,7 @@ async function preparePay(chatId: number, wallet: Address, args: string[]) {
     const q = new URLSearchParams({ to: `${p}:@${handle}`, amount, note: noteParts.join(" ").slice(0, 140) });
     return void (await sendMessage(
       chatId,
-      `<b>Payment preview</b>\nTo: <b>${p}:@${esc(handle)}</b> (verified)\nWallet: <code>${shortAddress(to)}</code>\nAmount: <b>${esc(amount)} USDC</b> on Sepolia\n\nOpen HandlePay to review and sign with your wallet.${linkSuffix(`/send?${q}`)}`,
+      `<b>Payment preview</b>\nTo: <b>${p}:@${esc(handle)}</b> (verified)\nWallet: <code>${shortAddress(to)}</code>\nAmount: <b>${esc(amount)} USDC</b> on ${config.networkName}\n\nOpen HandlePay to review and sign with your wallet.${linkSuffix(`/send?${q}`)}`,
       linkButtons("Review & sign", `/send?${q}`),
     ));
   }

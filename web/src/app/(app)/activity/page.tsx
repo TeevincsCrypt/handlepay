@@ -8,6 +8,7 @@ import { ActivityRow } from "@/components/common";
 import { Button, Card, Empty, PageHeader, Segmented, Skeleton } from "@/components/ui";
 import { ConnectOptions } from "@/components/wallet";
 import type { ActivityItem } from "@/lib/server/indexer";
+import { config } from "@/lib/config";
 
 type Filter = "all" | "payments" | "automations";
 const isAutomation = (k: ActivityItem["kind"]) => k === "split_executed" || k === "scheduled_executed" || k === "execution_failed" || k === "automation_received";
@@ -22,7 +23,7 @@ export default function ActivityPage() {
     <div>
       <PageHeader
         title="Activity"
-        subtitle="Every payment and automation run, read from on-chain events on Ethereum Sepolia."
+        subtitle={`Every payment and automation run, read from on-chain events on ${config.networkName}.`}
         action={
           <Button variant="secondary" size="sm" onClick={() => q.refetch()} loading={q.isFetching}>
             <RefreshCw className="size-4" /> Refresh

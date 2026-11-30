@@ -65,13 +65,18 @@ supabase/    schema.sql
 
 ## Networks and addresses
 
-| | Value | Source |
-|---|---|---|
-| Origin & destination | Ethereum Sepolia, chain id `11155111` | — |
-| Reactive | Lasna testnet, chain id `5318007`, RPC `https://lasna-rpc.rnk.dev/`, explorer `https://lasna.reactscan.net` | [Reactive docs](https://dev.reactive.network/) |
-| USDC | `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238` (Circle, 6 decimals) — faucet: https://faucet.circle.com | [Circle](https://developers.circle.com/stablecoins/usdc-contract-addresses) |
-| Callback proxy (Sepolia) | `SEPOLIA_CALLBACK_PROXY` in `contracts/.env` — **verify on the Reactive “Origins & Destinations” page before deploying**; `deploy.sh` refuses an address with no code | [Reactive docs](https://dev.reactive.network/) |
-| Reactive system contract | `0x0000000000000000000000000000000000fffFfF` | reactive-lib |
+One setting selects the network: `NETWORK` in `contracts/.env` and `NEXT_PUBLIC_NETWORK` in the web app.
+
+| `NETWORK` | Origin & destination | Reactive | Funds |
+|---|---|---|---|
+| `base` (recommended) | Base mainnet (8453) | Reactive mainnet (1597) | real |
+| `ethereum` | Ethereum mainnet (1) | Reactive mainnet (1597) | real |
+| `sepolia` | Ethereum Sepolia (11155111) | Reactive Lasna (5318007) | testnet |
+
+- **USDC:** Circle's native USDC for the chosen network, copied from https://developers.circle.com/stablecoins/usdc-contract-addresses (`deploy.sh` checks the symbol and 6 decimals). Sepolia default: `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`.
+- **Callback proxy:** from https://dev.reactive.network → Origins & Destinations; `deploy.sh` refuses an address with no code.
+- **Reactive system contract:** `0x0000000000000000000000000000000000fffFfF`.
+- **Mainnet guard rails:** owner-only emergency `pause()` on the router and automation contracts (users can still cancel their rules), and `setPlatformMaxPerExecution` (beta cap per automation run). `deploy.sh` requires typing `mainnet` before spending real funds.
 
 ## Running it
 
@@ -83,8 +88,8 @@ supabase/    schema.sql
 cd contracts
 npm install                      # OpenZeppelin
 forge test
-cp .env.example .env             # fill DEPLOYER_PRIVATE_KEY, VERIFIER_ADDRESS, …
-./script/deploy.sh               # deploys 3 contracts on Sepolia + 1 on Lasna, writes deployments/sepolia-lasna.json
+cp .env.example .env             # set NETWORK, DEPLOYER_PRIVATE_KEY, VERIFIER_ADDRESS, USDC_ADDRESS, CALLBACK_PROXY, …
+./script/deploy.sh               # deploys 3 contracts on the origin chain + 1 on Reactive, writes deployments/<NETWORK>.json
 ```
 
 You need Sepolia ETH for the deployer, and lREACT on Lasna (obtained by sending Sepolia ETH to the Lasna faucet contract listed in the Reactive docs). The **same key** must deploy on both chains: it becomes the ReVM ID that callbacks are authenticated against.

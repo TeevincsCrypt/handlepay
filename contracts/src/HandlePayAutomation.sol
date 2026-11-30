@@ -3,6 +3,7 @@ pragma solidity ^0.8.28;
 
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {AbstractCallback} from "reactive-lib/abstract-base/AbstractCallback.sol";
@@ -23,7 +24,7 @@ import {HandlePayRouter} from "./HandlePayRouter.sol";
 ///      the rule's per-execution cap, lifetime cap, optional max execution count and the owner's
 ///      optional daily limit. The AI assistant and backend can only *propose* rules — creating,
 ///      pausing and cancelling requires a transaction from the owner's wallet.
-contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard {
+contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard, Pausable {
     using SafeERC20 for IERC20;
 
     enum Kind {
@@ -86,6 +87,8 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
     /// @dev keccak256(ruleId, paymentId) => processed. Prevents duplicate split execution.
     mapping(bytes32 => bool) public processed;
     mapping(address owner => uint256) public dailyLimit; // 0 = no additional limit
+    /// @notice Platform-wide cap on a single execution (beta guard rail). 0 = no cap.
+    uint256 public platformMaxPerExecution;
     mapping(address owner => mapping(uint256 day => uint256)) public spentOnDay;
     uint256 public ruleCount;
 
@@ -93,6 +96,7 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
 
     event TokenSupportUpdated(address indexed token, bool supported);
     event DailyLimitUpdated(address indexed owner, uint256 limit);
+    event PlatformMaxPerExecutionUpdated(uint256 limit);
     event RuleCreated(uint256 indexed ruleId, address indexed owner, Kind kind, string name);
     event RuleStatusChanged(uint256 indexed ruleId, address indexed owner, Status status);
     /// @notice Mirror event consumed by the reactive contract to keep its ReVM view in sync.
@@ -126,6 +130,7 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
     error InvalidStatusTransition();
     error OnlySelf();
     error NameTooLong();
+    error ExceedsPlatformLimit();
 
     constructor(address callbackProxy, address initialOwner, HandlePayRouter router_, address usdc)
         payable
@@ -142,6 +147,22 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
     function setTokenSupport(address token, bool supported) external onlyOwner {
         supportedTokens[token] = supported;
         emit TokenSupportUpdated(token, supported);
+    }
+
+    /// @notice Beta guard rail: no rule may move more than `limit` per execution (0 disables).
+    function setPlatformMaxPerExecution(uint256 limit) external onlyOwner {
+        platformMaxPerExecution = limit;
+        emit PlatformMaxPerExecutionUpdated(limit);
+    }
+
+    /// @notice Emergency stop: blocks new rules, resumes and all callback executions.
+    ///         Users can still pause and cancel their own rules while paused.
+    function pause() external onlyOwner {
+        _pause();
+    }
+
+    function unpause() external onlyOwner {
+        _unpause();
     }
 
     /// @notice Withdraw native balance not needed for callback debt (deployer housekeeping).
@@ -167,8 +188,9 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
         uint128 maxTotal,
         uint32 maxExecutions,
         LegInput[] calldata legs
-    ) external returns (uint256 ruleId) {
+    ) external whenNotPaused returns (uint256 ruleId) {
         if (!supportedTokens[token]) revert UnsupportedToken();
+        _checkPlatformLimit(maxPerExecution);
         if (legs.length == 0 || legs.length > MAX_LEGS) revert InvalidLegs();
         if (minTrigger == 0) revert InvalidAmount();
         if (maxPerExecution == 0 || maxTotal < maxPerExecution) revert InvalidCaps();
@@ -208,8 +230,9 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
         uint64 firstExecution,
         uint32 maxExecutions,
         uint128 maxTotal
-    ) external returns (uint256 ruleId) {
+    ) external whenNotPaused returns (uint256 ruleId) {
         if (!supportedTokens[token]) revert UnsupportedToken();
+        _checkPlatformLimit(amount);
         if (recipient == address(0) || recipient == msg.sender || recipient == address(this)) {
             revert InvalidRecipient();
         }
@@ -233,7 +256,7 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
         _emitSync(ruleId);
     }
 
-    function resumeRule(uint256 ruleId) external {
+    function resumeRule(uint256 ruleId) external whenNotPaused {
         Rule storage r = _ownedRule(ruleId);
         if (r.status != Status.PAUSED) revert InvalidStatusTransition();
         r.status = Status.ACTIVE;
@@ -275,6 +298,7 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
         authorizedSenderOnly
         rvmIdOnly(rvmId)
         nonReentrant
+        whenNotPaused
     {
         bytes32 key = keccak256(abi.encode(ruleId, paymentId));
         if (processed[key]) {
@@ -308,6 +332,7 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
         authorizedSenderOnly
         rvmIdOnly(rvmId)
         nonReentrant
+        whenNotPaused
     {
         uint256 n = ruleIds.length > MAX_SCHEDULED_BATCH ? MAX_SCHEDULED_BATCH : ruleIds.length;
         for (uint256 i; i < n; ++i) {
@@ -435,9 +460,14 @@ contract HandlePayAutomation is AbstractCallback, Ownable2Step, ReentrancyGuard 
         return "";
     }
 
+    function _checkPlatformLimit(uint256 perExecution) private view {
+        if (platformMaxPerExecution != 0 && perExecution > platformMaxPerExecution) revert ExceedsPlatformLimit();
+    }
+
     /// @dev Enforces all spending caps and updates accounting. Reverts with a readable reason.
     function _consume(Rule storage r, uint256 amount) private {
         require(amount <= r.maxPerExecution, "exceeds per-execution cap");
+        require(platformMaxPerExecution == 0 || amount <= platformMaxPerExecution, "exceeds platform limit");
         require(uint256(r.totalExecuted) + amount <= r.maxTotal, "exceeds lifetime cap");
         require(r.maxExecutions == 0 || r.executions < r.maxExecutions, "max executions reached");
         uint256 limit = dailyLimit[r.owner];

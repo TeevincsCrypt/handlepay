@@ -1,27 +1,75 @@
-import { sepolia } from "viem/chains";
-import { getAddress, isAddress, type Address } from "viem";
+import { base, mainnet, sepolia, type Chain } from "viem/chains";
+import { getAddress, isAddress, zeroAddress, type Address } from "viem";
 
 /**
- * Public, network-level configuration. Every address comes from environment variables that
- * are written by `contracts/script/deploy.sh` — nothing here is invented. If a contract is not
- * deployed yet the app says so instead of pretending.
+ * Network configuration. NEXT_PUBLIC_NETWORK selects a preset:
+ *   "base"     → Base mainnet + Reactive mainnet (real funds)
+ *   "ethereum" → Ethereum mainnet + Reactive mainnet (real funds)
+ *   "sepolia"  → Ethereum Sepolia + Reactive Lasna testnet (default)
+ * Contract addresses come from env vars written by contracts/script/deploy.sh — nothing is invented.
+ * On mainnet, NEXT_PUBLIC_USDC_ADDRESS must be set (copied from Circle's official list).
  */
+
+type Preset = {
+  chain: Chain;
+  name: string; // "Base"
+  explorer: string;
+  defaultRpc: string;
+  defaultUsdc?: Address;
+  testnet: boolean;
+  reactive: { chainId: number; name: string; explorer: string };
+};
+
+const PRESETS: Record<string, Preset> = {
+  sepolia: {
+    chain: sepolia,
+    name: "Ethereum Sepolia",
+    explorer: "https://sepolia.etherscan.io",
+    defaultRpc: "https://ethereum-sepolia-rpc.publicnode.com",
+    // Circle's official USDC on Ethereum Sepolia.
+    defaultUsdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    testnet: true,
+    reactive: { chainId: 5318007, name: "Reactive Lasna", explorer: "https://lasna.reactscan.net" },
+  },
+  base: {
+    chain: base,
+    name: "Base",
+    explorer: "https://basescan.org",
+    defaultRpc: "https://mainnet.base.org",
+    testnet: false,
+    reactive: { chainId: 1597, name: "Reactive Network", explorer: "https://reactscan.net" },
+  },
+  ethereum: {
+    chain: mainnet,
+    name: "Ethereum",
+    explorer: "https://etherscan.io",
+    defaultRpc: "https://ethereum-rpc.publicnode.com",
+    testnet: false,
+    reactive: { chainId: 1597, name: "Reactive Network", explorer: "https://reactscan.net" },
+  },
+};
 
 function addr(v: string | undefined): Address | undefined {
   return v && isAddress(v) ? getAddress(v) : undefined;
 }
 
-export const chain = sepolia;
-export const REACTIVE_CHAIN_ID = 5318007; // Reactive Lasna testnet
+const NETWORK_KEY = (process.env.NEXT_PUBLIC_NETWORK ?? "sepolia").toLowerCase();
+const preset = PRESETS[NETWORK_KEY] ?? PRESETS.sepolia;
+
+export const chain = preset.chain;
+export const REACTIVE_CHAIN_ID = preset.reactive.chainId;
 
 export const config = {
   appName: "HandlePay",
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  rpcUrl: process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL ?? "https://ethereum-sepolia-rpc.publicnode.com",
-  explorer: "https://sepolia.etherscan.io",
-  reactiveExplorer: "https://lasna.reactscan.net",
-  // Circle's official USDC on Ethereum Sepolia (https://developers.circle.com/stablecoins/usdc-contract-addresses).
-  usdc: addr(process.env.NEXT_PUBLIC_USDC_ADDRESS) ?? ("0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238" as Address),
+  network: NETWORK_KEY in PRESETS ? NETWORK_KEY : "sepolia",
+  networkName: preset.name,
+  isTestnet: preset.testnet,
+  reactiveName: preset.reactive.name,
+  rpcUrl: process.env.NEXT_PUBLIC_RPC_URL || process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || preset.defaultRpc,
+  explorer: preset.explorer,
+  reactiveExplorer: preset.reactive.explorer,
+  usdc: addr(process.env.NEXT_PUBLIC_USDC_ADDRESS) ?? preset.defaultUsdc ?? (zeroAddress as Address),
   usdcDecimals: 6,
   registry: addr(process.env.NEXT_PUBLIC_REGISTRY_ADDRESS),
   router: addr(process.env.NEXT_PUBLIC_ROUTER_ADDRESS),
@@ -32,7 +80,7 @@ export const config = {
   walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "",
 };
 
-export const contractsDeployed = Boolean(config.registry && config.router && config.automation);
+export const contractsDeployed = Boolean(config.registry && config.router && config.automation && config.usdc !== zeroAddress);
 
 export function txUrl(hash: string) {
   return `${config.explorer}/tx/${hash}`;

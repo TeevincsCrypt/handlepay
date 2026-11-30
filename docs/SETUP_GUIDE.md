@@ -1,108 +1,105 @@
-# HandlePay — Your Setup Guide
+# HandlePay — Your Setup Guide (Mainnet)
 
-Everything you (the owner) need to do to take HandlePay from "site is live on Vercel" to "fully working demo with real Reactive transactions". Do the parts in order — each one unlocks the next.
+How to take HandlePay live with **real USDC** on **Base** (recommended) or **Ethereum mainnet**, with **Reactive Network mainnet** executing the automations.
 
-**Where you add variables:** Vercel → your project → **Settings → Environment Variables** (tick Production, Preview and Development). After adding or changing variables, go to **Deployments → ⋯ → Redeploy**. Variables starting with `NEXT_PUBLIC_` are baked in at build time, so a redeploy is required for them.
+You configure three places:
+1. **Vercel → Settings → Environment Variables** (the website). After any change: **Deployments → ⋯ → Redeploy**.
+2. **`contracts/.env` on your computer** (only for deploying contracts — never commit it).
+3. A few accounts (Supabase, Groq, Telegram, Neynar).
 
-**Check your progress any time:** open the app → **Settings** → the **Server integrations** card shows what's configured and what's missing.
+> **Safety rules:** never put a private key in a variable that starts with `NEXT_PUBLIC_`; never paste keys into chat; use **dedicated** wallets for the deployer and attester (not your personal wallet).
 
-> Never put a private key or secret in a variable whose name starts with `NEXT_PUBLIC_` — those are visible to every visitor.
-
----
-
-## ✅ Part 0 — Done
-
-- Repo on GitHub, Vercel project with **Root Directory = `web`**
-- `NEXT_PUBLIC_APP_URL` = your Vercel URL (e.g. `https://handlepay.vercel.app`, no trailing slash)
+> **Mainnet reality check:** the contracts are well-tested (64 tests) but **unaudited hackathon code**. Launch as a beta: keep the platform cap low (default 100 USDC per automation run), tell users to start small, and use the emergency pause if anything looks wrong (Part 8).
 
 ---
 
-## Part 1 — Core app (≈ 15 min, no crypto needed)
-
-### 1.1 `SESSION_SECRET`
-A random string, 32+ characters. Generate one:
-```bash
-openssl rand -hex 32
-```
-(or any password generator, 40+ characters).
-
-### 1.2 Supabase database → `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-1. Create a free project at https://supabase.com.
-2. Open **SQL Editor → New query**, paste the whole of [`supabase/schema.sql`](../supabase/schema.sql), click **Run**.
-3. **Project Settings → API**: copy **Project URL** → `SUPABASE_URL`, and the **`service_role`** key (the secret one, not `anon`) → `SUPABASE_SERVICE_ROLE_KEY`.
-
-Without these, wallet sign-in works locally but fails in production (the app refuses to store data on Vercel's read-only disk).
-
-### 1.3 Groq (AI assistant) → `GROQ_API_KEY`
-1. https://console.groq.com/keys → **Create API Key** → `GROQ_API_KEY`.
-2. Optional: `GROQ_MODEL` — defaults to `openai/gpt-oss-120b`. If Groq retires it, set any current model from https://console.groq.com/docs/models (models with *Structured Outputs* support work best; others fall back to JSON mode automatically).
-
-### 1.4 Identity attester key → `ATTESTER_PRIVATE_KEY`
-A **brand-new, empty** wallet key used only to sign "this handle is verified" attestations. It never needs funds.
-- With Foundry: `cast wallet new` → copy the private key (`0x…`).
-- Or create a fresh account in MetaMask → Account details → Show private key.
-
-Save two things:
-- private key → Vercel `ATTESTER_PRIVATE_KEY`
-- its **address** → you'll use it as `VERIFIER_ADDRESS` in Part 3.
-
-➡️ **Redeploy.** Then on the site: connect a wallet (Sepolia) and press **Sign in** — it should work.
+## ✅ Part 1 & 2 — Done
+Accounts created; core Vercel variables set (`NEXT_PUBLIC_APP_URL`, `SESSION_SECRET`, Supabase, `GROQ_API_KEY`, `ATTESTER_PRIVATE_KEY`, `NEYNAR_API_KEY`), `supabase/schema.sql` run.
 
 ---
 
-## Part 2 — Testnet funds
+## Part 3 — Choose the network
 
-Create (or reuse) a **deployer wallet** — a separate wallet from the attester. The same deployer key must deploy on both chains.
-
-| You need | Amount | How |
+| | **Base (recommended)** | Ethereum mainnet |
 |---|---|---|
-| Sepolia ETH (deployer) | ~0.3 ETH | Any Sepolia faucet, e.g. Google Cloud Web3 faucet, Alchemy, Infura, or a PoW faucet. |
-| Lasna REACT (deployer) | ~2 REACT | Reactive's faucet: send Sepolia ETH to the **Reactive faucet contract on Sepolia** and receive testnet REACT on Lasna. Get the current faucet address and rate from https://dev.reactive.network (search "faucet"). |
-| Sepolia USDC (for testing payments) | a few USDC per test wallet | https://faucet.circle.com → Ethereum Sepolia. |
+| Gas per payment | cents | several dollars |
+| Farcaster fit | most Farcaster wallets live on Base | fine |
+| `NETWORK` value | `base` | `ethereum` |
+| Explorer | basescan.org | etherscan.io |
 
-Add Lasna to MetaMask to see your REACT: RPC `https://lasna-rpc.rnk.dev/`, chain ID `5318007`, symbol `REACT`, explorer `https://lasna.reactscan.net`.
+Both use **Reactive Network mainnet** (chain ID `1597`).
+
+Before deploying, confirm on **https://dev.reactive.network** → *Origins & Destinations* that your chain is supported on Reactive **mainnet** as both origin and destination, and copy its **Callback Proxy** address.
 
 ---
 
-## Part 3 — Deploy the contracts (≈ 10 min)
+## Part 4 — Wallets and funds (real money)
 
-Run this **on your computer** (or ask me to do it in a cloud session started on the `handlepay` environment, which has network access to both chains).
+| Wallet | Needs | Notes |
+|---|---|---|
+| **Deployer** (new, dedicated) | ~0.02 ETH on Base (or ~0.1 ETH on Ethereum) **+** ~2 REACT on Reactive mainnet | Deploys everything; becomes the contracts' owner (can pause). Keep it safe. |
+| **Attester** | nothing | Its address = `VERIFIER_ADDRESS`. Key is already in Vercel. |
+| **Demo payer** | ~2 USDC + a little ETH on your chain | For the recorded proof (Part 6). |
+| **Demo recipient** | a little ETH on your chain | Owns the demo split rule. |
 
-### 3.1 Install tools (once)
-- Foundry: https://book.getfoundry.sh/getting-started/installation (`curl -L https://foundry.paradigm.xyz | bash`, then `foundryup`)
-- Node.js 20+ and `jq` (`brew install jq` / `apt install jq`)
-- **Windows:** the deploy scripts are bash — install WSL (`wsl --install` in PowerShell, then open Ubuntu) and run everything inside it.
-- The first `forge build`/`forge test` downloads the Solidity 0.8.28 compiler automatically.
+How to get them:
+- **ETH on Base:** buy on an exchange and withdraw to Base, or bridge from Ethereum (e.g. the official Base bridge / Superbridge).
+- **REACT on Reactive mainnet:** check https://reactive.network for where REACT trades and how to bridge it to the Reactive chain. (No faucet on mainnet.)
+- **USDC on Base:** any exchange that supports withdrawals to Base.
 
-### 3.2 Configure
+Add Reactive mainnet to MetaMask (confirm values on dev.reactive.network): RPC `https://mainnet-rpc.rnk.dev/`, chain ID `1597`, symbol `REACT`, explorer `https://reactscan.net`.
+
+---
+
+## Part 5 — Deploy the contracts (on your computer)
+
+### 5.1 Tools (once)
+- **Windows:** run `wsl --install` in PowerShell, open Ubuntu, and do everything inside it.
+- Foundry: `curl -L https://foundry.paradigm.xyz | bash`, then `foundryup`
+- Node.js 20+ and `jq` (`sudo apt install jq` / `brew install jq`)
+
+### 5.2 Get the code
 ```bash
 git clone https://github.com/TeevincsCrypt/handlepay.git
 cd handlepay/contracts
 npm install
 cp .env.example .env
 ```
-Edit `contracts/.env`:
+
+### 5.3 Use the official Reactive library (recommended for mainnet)
+```bash
+forge install Reactive-Network/reactive-lib --no-git
+```
+Then in `contracts/foundry.toml` change the line `"reactive-lib/=src/reactive-lib/"` to `"reactive-lib/=lib/reactive-lib/src/"`, and run `forge test`. If anything fails to compile, send me the error — the vendored copy in `src/reactive-lib` mirrors the same API.
+
+### 5.4 Fill in `contracts/.env`
 
 | Variable | Value |
 |---|---|
-| `DEPLOYER_PRIVATE_KEY` | deployer wallet key (funded in Part 2) |
-| `SEPOLIA_RPC_URL` | keep the default, or an Alchemy/Infura Sepolia URL (more reliable) |
-| `REACTIVE_RPC_URL` | `https://lasna-rpc.rnk.dev/` |
-| `USDC_ADDRESS` | keep default (Circle Sepolia USDC) |
-| `SEPOLIA_CALLBACK_PROXY` | **verify** on https://dev.reactive.network → "Origins & Destinations" → Ethereum Sepolia → *Callback Proxy*. Replace if different. |
-| `VERIFIER_ADDRESS` | the attester **address** from Part 1.4 |
-| `CRON_TOPIC` | keep default (Cron10 ≈ every 10 Reactive blocks) |
+| `NETWORK` | `base` (or `ethereum`) |
+| `DEPLOYER_PRIVATE_KEY` | deployer wallet key |
+| `ORIGIN_RPC_URL` | Base: `https://mainnet.base.org` works; a free **Alchemy/Infura/QuickNode** Base URL is more reliable |
+| `REACTIVE_RPC_URL` | `https://mainnet-rpc.rnk.dev/` (confirm in the Reactive docs) |
+| `USDC_ADDRESS` | Circle's **native USDC** for your chain from https://developers.circle.com/stablecoins/usdc-contract-addresses — **not** USDbC/bridged USDC |
+| `CALLBACK_PROXY` | from the Reactive docs (Part 3) |
+| `VERIFIER_ADDRESS` | the attester wallet's **address** |
+| `CRON_TOPIC` | keep default |
+| `AUTOMATION_FUNDING` | `0.01ether` on Base (pays for callbacks; top up later by sending ETH to the Automation contract) |
+| `REACTIVE_FUNDING` | `1ether` = 1 REACT (pays for reactive executions; top up later by sending REACT to the reactive contract) |
+| `PLATFORM_MAX_PER_EXECUTION` | `100000000` = 100 USDC max per automation run during beta (0 = off) |
 
-### 3.3 Test and deploy
+### 5.5 Test and deploy
 ```bash
 forge test
 ```
 ```bash
 ./script/deploy.sh
 ```
-The script checks chain IDs, that the callback proxy exists and that USDC has 6 decimals, then deploys 3 contracts on Sepolia and 1 on Lasna. It writes `deployments/sepolia-lasna.json` and prints five lines:
+The script checks chain IDs, that the callback proxy exists, that the token is a 6-decimal `USDC`, shows balances, warns if the vendored library is still in use, and asks you to **type `mainnet`** before spending real funds. It writes `deployments/base.json` and prints these lines — add them all to Vercel:
 
 ```
+NEXT_PUBLIC_NETWORK=base
+NEXT_PUBLIC_USDC_ADDRESS=0x…
 NEXT_PUBLIC_REGISTRY_ADDRESS=0x…
 NEXT_PUBLIC_ROUTER_ADDRESS=0x…
 NEXT_PUBLIC_AUTOMATION_ADDRESS=0x…
@@ -110,99 +107,82 @@ NEXT_PUBLIC_REACTIVE_ADDRESS=0x…
 NEXT_PUBLIC_DEPLOY_BLOCK=…
 ```
 
-➡️ Add all five to Vercel and **Redeploy**. The yellow "Contracts not configured" banner disappears.
+Also add (recommended on mainnet): `NEXT_PUBLIC_RPC_URL` = your Alchemy/Infura Base URL. If the Activity page errors later, add `LOG_CHUNK_BLOCKS=2000` (some providers limit log ranges).
 
-### 3.4 Record the proof (needed for judging)
-Fill the demo section of `contracts/.env`: two more funded test wallets (`DEMO_PAYER_PRIVATE_KEY` needs ≥1 USDC + gas, `DEMO_RECIPIENT_PRIVATE_KEY` needs gas) and any three addresses for `DEMO_SPLIT_*`. Then:
+➡️ **Redeploy.** The site now shows "Base · Reactive Network" and a beta notice.
+
+---
+
+## Part 6 — Record the proof for the judges
+
+Fill the demo section of `contracts/.env` (`DEMO_PAYER_PRIVATE_KEY`, `DEMO_RECIPIENT_PRIVATE_KEY`, and any three addresses for `DEMO_SPLIT_*`), then:
 ```bash
 ./script/demo-split.sh
 ```
-It creates a real split rule, makes a real payment, waits for the Reactive callback and saves every transaction hash to `deployments/demo-transactions.json`. Commit both JSON files, or send them to me and I'll update `BUILD_STATUS.md`.
+It creates a real 70/20/10 rule, pays 1 USDC through HandlePay, waits for the Reactive callback and saves every hash to `deployments/demo-transactions-base.json`. Send me that file and `deployments/base.json` and I'll update `BUILD_STATUS.md`.
 
 ---
 
-## Part 4 — Telegram bot (≈ 5 min)
+## Part 7 — Telegram bot and Farcaster
 
-1. In Telegram, message **@BotFather** → `/newbot` → choose a name and a username ending in `bot`.
-2. Add to Vercel:
-   - `TELEGRAM_BOT_TOKEN` = the token BotFather gives you
-   - `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` = the username **without** `@`
-   - `TELEGRAM_WEBHOOK_SECRET` = another random string (`openssl rand -hex 24`, letters/numbers only)
-3. **Redeploy.**
-4. Connect the bot to your site — open this URL in a browser (fill in the three values):
-   ```
-   https://api.telegram.org/bot<TOKEN>/setWebhook?url=<NEXT_PUBLIC_APP_URL>/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>
-   ```
-   You should see `"ok":true`.
-5. Optional: in BotFather `/setcommands` → paste:
-   ```
-   start - Start / link your account
-   link - Link this Telegram account to HandlePay
-   balance - Your USDC balance
-   pay - Prepare a payment: /pay @handle 5
-   automations - Your automations
-   help - How HandlePay works
-   ```
-6. Test: on the site **Settings → Link Telegram** → press **Start** in the bot → back on the site, **Register on-chain**.
+**Telegram** — add to Vercel: `TELEGRAM_BOT_TOKEN`, `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` (no `@`), `TELEGRAM_WEBHOOK_SECRET` (random letters/numbers). Redeploy, then open in a browser:
+```
+https://api.telegram.org/bot<TOKEN>/setWebhook?url=<YOUR_APP_URL>/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>
+```
+Expect `"ok":true`. Optional: BotFather → `/setcommands` →
+```
+start - Start / link your account
+link - Link this Telegram account to HandlePay
+balance - Your USDC balance
+pay - Prepare a payment: /pay @handle 5
+automations - Your automations
+help - How HandlePay works
+```
 
-Your Telegram account needs a public **username** (Telegram Settings → Username) — that is the handle people pay.
+**Farcaster** — nothing else to configure (`NEYNAR_API_KEY` is set). The wallet you connect must be a **verified address** on your Farcaster account.
 
 ---
 
-## Part 5 — Farcaster (≈ 2 min)
+## Part 8 — Running it safely on mainnet
 
-- Recommended: free API key at https://dev.neynar.com → `NEYNAR_API_KEY`. It lets HandlePay read your profile picture and **verified addresses**.
-- Without it, only the account's custody wallet can be linked.
-- To link: the wallet you connect to HandlePay must be listed under **Verified addresses** in your Farcaster client (or be the custody wallet).
-- Sign In With Farcaster is bound to the domain in `NEXT_PUBLIC_APP_URL` — keep it equal to the URL you actually open.
-
----
-
-## Part 6 — Optional extras
-
-| Variable | Why |
+| Situation | What to do (from the deployer wallet, e.g. with `cast`) |
 |---|---|
-| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | Mobile wallets via QR. Free at https://cloud.reown.com. |
-| `NEXT_PUBLIC_SEPOLIA_RPC_URL` | A private Alchemy/Infura Sepolia URL makes the Activity page faster and more reliable than the public RPC. |
-| `CRON_SECRET` | Protects the Telegram notification job. Vercel runs it daily; for near-real-time alerts, call `<APP_URL>/api/cron/telegram-notify` every 5 min from https://cron-job.org with header `Authorization: Bearer <CRON_SECRET>`. |
+| Something looks wrong | `cast send <ROUTER> "pause()"` and `cast send <AUTOMATION> "pause()"` — stops new payments, new rules and all automation runs. Users can still cancel their rules. `unpause()` to resume. |
+| Change the beta cap | `cast send <AUTOMATION> "setPlatformMaxPerExecution(uint256)" 500000000` (= 500 USDC) |
+| Callbacks stop running | Top up: send ETH to the **Automation** contract (origin chain) and REACT to the **Reactive** contract. Check the reactive contract on reactscan.net. |
+| Rotate the attester key | `cast send <REGISTRY> "setVerifier(address)" <NEW_ADDRESS>` and update `ATTESTER_PRIVATE_KEY` in Vercel |
 
-Don't set `NEXT_PUBLIC_USDC_ADDRESS` — the default is Circle's official Sepolia USDC.
+Add `--rpc-url <RPC> --private-key <DEPLOYER_KEY>` to each command (Reactive commands use the Reactive RPC).
 
----
-
-## Full variable checklist (Vercel)
-
-| Variable | Part | Required |
-|---|---|---|
-| `NEXT_PUBLIC_APP_URL` | 0 | ✅ done |
-| `SESSION_SECRET` | 1 | ✅ |
-| `SUPABASE_URL` | 1 | ✅ |
-| `SUPABASE_SERVICE_ROLE_KEY` | 1 | ✅ |
-| `GROQ_API_KEY` | 1 | ✅ for the assistant |
-| `GROQ_MODEL` | 1 | optional |
-| `ATTESTER_PRIVATE_KEY` | 1 | ✅ for registering handles |
-| `NEXT_PUBLIC_REGISTRY_ADDRESS` | 3 | ✅ |
-| `NEXT_PUBLIC_ROUTER_ADDRESS` | 3 | ✅ |
-| `NEXT_PUBLIC_AUTOMATION_ADDRESS` | 3 | ✅ |
-| `NEXT_PUBLIC_REACTIVE_ADDRESS` | 3 | ✅ |
-| `NEXT_PUBLIC_DEPLOY_BLOCK` | 3 | ✅ |
-| `TELEGRAM_BOT_TOKEN` | 4 | for Telegram |
-| `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | 4 | for Telegram |
-| `TELEGRAM_WEBHOOK_SECRET` | 4 | for Telegram |
-| `NEYNAR_API_KEY` | 5 | recommended |
-| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | 6 | optional |
-| `NEXT_PUBLIC_SEPOLIA_RPC_URL` | 6 | optional |
-| `CRON_SECRET` | 6 | optional |
+Also: write a short "Beta — use at your own risk, start small" note on your site/X, and consider a professional audit before promoting large amounts.
 
 ---
 
-## Part 7 — Submission
+## Part 9 — End-to-end check, then submit
 
-1. Run the end-to-end test once in the browser:
-   - Wallet A links Farcaster or Telegram.
-   - In the Assistant, type: *"Whenever I receive 100 USDC, send 20 USDC to @friend and keep the rest"* → **Approve & activate**.
-   - Wallet B sends Wallet A 100 USDC by handle.
-   - Activity on Wallet A shows **Origin → Reactive → Callback** with both transaction links.
-2. Copy the addresses and hashes into `BUILD_STATUS.md` (or send them to me).
-3. Record the < 3 min demo (script in the README).
-4. On DoraHacks, submit: the GitHub URL, the Vercel URL, the contract addresses, the origin and callback transaction hashes, and the video.
+1. Wallet A: sign in → link Farcaster/Telegram → **Register on-chain**.
+2. Wallet A → Assistant: *"Whenever I receive 5 USDC, send 1 USDC to @friend and keep the rest"* → **Approve & activate**.
+3. Wallet B → Send → pay Wallet A's handle **5 USDC**.
+4. Wallet A → Activity: "Split executed" with **Origin tx → Reactive → Callback tx**.
+
+DoraHacks submission: GitHub URL, live URL, the four contract addresses (`deployments/base.json`), origin + callback tx hashes (`deployments/demo-transactions-base.json`), demo video (< 3 min).
+
+---
+
+## All variables
+
+**Vercel**
+
+| Variable | Status / source |
+|---|---|
+| `NEXT_PUBLIC_APP_URL`, `SESSION_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `ATTESTER_PRIVATE_KEY`, `NEYNAR_API_KEY` | ✅ done |
+| `NEXT_PUBLIC_NETWORK` | `base` — from deploy.sh |
+| `NEXT_PUBLIC_USDC_ADDRESS` | from deploy.sh |
+| `NEXT_PUBLIC_REGISTRY_ADDRESS`, `NEXT_PUBLIC_ROUTER_ADDRESS`, `NEXT_PUBLIC_AUTOMATION_ADDRESS`, `NEXT_PUBLIC_REACTIVE_ADDRESS`, `NEXT_PUBLIC_DEPLOY_BLOCK` | from deploy.sh |
+| `NEXT_PUBLIC_RPC_URL` | recommended (Alchemy/Infura Base URL) |
+| `TELEGRAM_BOT_TOKEN`, `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | Part 7 |
+| `GROQ_MODEL`, `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, `CRON_SECRET`, `LOG_CHUNK_BLOCKS` | optional |
+
+**`contracts/.env`**: `NETWORK`, `DEPLOYER_PRIVATE_KEY`, `ORIGIN_RPC_URL`, `REACTIVE_RPC_URL`, `USDC_ADDRESS`, `CALLBACK_PROXY`, `VERIFIER_ADDRESS`, `CRON_TOPIC`, `AUTOMATION_FUNDING`, `REACTIVE_FUNDING`, `PLATFORM_MAX_PER_EXECUTION`, `DEMO_*`.
+
+> Want a free rehearsal first? Set `NETWORK=sepolia` in `contracts/.env` (plus Sepolia RPC, Lasna RPC `https://lasna-rpc.rnk.dev/`, Sepolia USDC `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`) and `NEXT_PUBLIC_NETWORK=sepolia` in a Vercel *Preview* environment — same steps, testnet funds from faucets.

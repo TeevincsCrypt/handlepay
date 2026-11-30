@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { useAccount, useConfig, useSwitchChain } from "wagmi";
 import { writeContract, waitForTransactionReceipt, simulateContract } from "wagmi/actions";
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, type Abi } from "viem";
-import { chain } from "@/lib/config";
+import { chain, config } from "@/lib/config";
 
 export type TxStep = { label: string; status: "idle" | "signing" | "pending" | "done" | "error"; hash?: `0x${string}`; error?: string };
 
@@ -34,11 +34,13 @@ export function friendlyError(e: unknown): string {
         InvalidHandle: "That handle format isn't supported.",
         ERC20InsufficientBalance: "Your wallet doesn't hold enough USDC.",
         ERC20InsufficientAllowance: "HandlePay needs permission to move this USDC first.",
+        ExceedsPlatformLimit: "That is above HandlePay's beta limit for a single automation run.",
+        EnforcedPause: "HandlePay is temporarily paused for maintenance. Your funds are safe in your wallet.",
       };
       if (name && map[name]) return map[name];
       if (revert.reason) return revert.reason;
     }
-    if (/insufficient funds/i.test(e.message)) return "Your wallet needs a little Sepolia ETH to pay for gas.";
+    if (/insufficient funds/i.test(e.message)) return `Your wallet needs a little ETH on ${config.networkName} to pay for gas.`;
     return e.shortMessage;
   }
   return (e as Error)?.message ?? "Something went wrong.";

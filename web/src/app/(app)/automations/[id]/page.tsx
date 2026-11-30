@@ -97,7 +97,7 @@ export default function AutomationDetail({ params }: { params: Promise<{ id: str
           </Card>
 
           <Card>
-            <CardHeader title="Execution history" subtitle="Each run: origin event on Sepolia → Reactive Network → authenticated callback on Sepolia." />
+            <CardHeader title="Execution history" subtitle={`Each run: origin event on ${config.networkName} → ${config.reactiveName} → authenticated callback on ${config.networkName}.`} />
             <div className="mt-3 divide-y divide-line">
               {activity.isLoading ? (
                 <div className="p-5">

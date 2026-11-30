@@ -82,7 +82,7 @@ export function ActionPreview({ action: initial, onExecuted }: { action: Propose
             <Row k="To" v={<Recipient r={action.recipient} />} />
             <Row k="Amount" v={<span className="tabular">{action.amount} USDC</span>} />
             {action.note && <Row k="Note" v={action.note} />}
-            <Row k="Network" v="Ethereum Sepolia" />
+            <Row k="Network" v={config.networkName} />
           </>
         )}
         {action.type === "split_rule" && (
@@ -147,7 +147,7 @@ export function ActionPreview({ action: initial, onExecuted }: { action: Propose
       <TxSteps steps={steps} />
       {err && !steps.some((s) => s.error) && <Notice tone="danger">{err}</Notice>}
       {done && (
-        <Notice tone="accent" title={<span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-4" /> Done — confirmed on Sepolia</span>}>
+        <Notice tone="accent" title={<span className="inline-flex items-center gap-1.5"><CheckCircle2 className="size-4" /> Done — confirmed on {config.networkName}</span>}>
           {action.type === "split_rule" || action.type === "scheduled" ? (
             <>
               Reactive Network is now watching for your trigger. Track runs in <Link className="underline" href="/automations">Automations</Link>.

@@ -7,6 +7,7 @@ import { useRules } from "@/hooks/use-chain-data";
 import { RuleCard, ruleCategory, useLegNames } from "@/components/automations";
 import { Button, Card, Empty, PageHeader, Segmented, Skeleton } from "@/components/ui";
 import { ConnectOptions } from "@/components/wallet";
+import { config } from "@/lib/config";
 
 type Tab = "all" | "split" | "event" | "recurring";
 
@@ -64,7 +65,7 @@ export default function AutomationsPage() {
           <Skeleton className="h-36" />
         </div>
       ) : error ? (
-        <Card className="p-5 text-sm text-danger">Couldn&apos;t read automations from Sepolia: {error.message}</Card>
+        <Card className="p-5 text-sm text-danger">Couldn&apos;t read automations from {config.networkName}: {error.message}</Card>
       ) : visible.length === 0 ? (
         <Card>
           <Empty

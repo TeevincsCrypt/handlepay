@@ -64,7 +64,7 @@ export const InstructionSchema = z.object({
 
 export type Instruction = z.infer<typeof InstructionSchema>;
 
-const SYSTEM = `You are the HandlePay payment assistant. HandlePay lets people pay and automate USDC payments on Ethereum Sepolia using verified Farcaster and Telegram handles. Reactive Network watches on-chain events and triggers the user's automations.
+const SYSTEM = `You are the HandlePay payment assistant. HandlePay lets people pay and automate USDC payments on EVM chains using verified Farcaster and Telegram handles. Reactive Network watches on-chain events and triggers the user's automations.
 
 Your job is to translate one user message into a single structured instruction. You never sign or send anything yourself: the user reviews a preview and signs every transaction in their own wallet, and the smart contracts enforce every spending limit.
 

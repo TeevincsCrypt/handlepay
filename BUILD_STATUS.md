@@ -6,7 +6,8 @@ _Last updated: 2026-11-29_
 
 | Area | Status |
 |---|---|
-| Smart contracts (4) | ✅ Written, 58/58 Foundry tests passing |
+| Smart contracts (4) | ✅ Written, 64/64 Foundry tests passing (incl. mainnet guard rails: emergency pause, platform cap) |
+| Network support | ✅ `base` / `ethereum` mainnet + Reactive mainnet, or `sepolia` + Lasna — one setting (`NETWORK` / `NEXT_PUBLIC_NETWORK`) |
 | Reactive integration (subscriptions, ReVM rule mirror, Cron, callbacks) | ✅ Implemented + simulated end-to-end in tests · ⛔ **not yet deployed** |
 | Web app (all pages + API) | ✅ Builds (`next build`), exercised end-to-end against a local chain |
 | UI redesign (lavender fintech system, new landing page) | ✅ Tokens in `web/src/app/globals.css`; landing rebuilt; all app pages re-themed and re-verified in the browser |

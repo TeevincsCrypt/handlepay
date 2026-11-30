@@ -1,17 +1,23 @@
 #!/usr/bin/env bash
-# Live end-to-end proof of Workflow A on Sepolia + Lasna, using only real transactions:
+# Live end-to-end proof of Workflow A on the configured NETWORK, using only real transactions:
 #   recipient creates a 70/20/10 split → payer pays recipient 1 USDC via HandlePayRouter
 #   → Reactive sees PaymentSent → callback → HandlePayAutomation.executeSplit distributes.
 # Prints and records every transaction hash in deployments/demo-transactions.json.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f .env ] && set -a && . ./.env && set +a
-D=deployments/sepolia-lasna.json
+NETWORK="${NETWORK:-sepolia}"
+D=deployments/${NETWORK}.json
+case "$NETWORK" in
+  sepolia)  EXPLORER=https://sepolia.etherscan.io; REACTSCAN=https://lasna.reactscan.net ;;
+  base)     EXPLORER=https://basescan.org;         REACTSCAN=https://reactscan.net ;;
+  ethereum) EXPLORER=https://etherscan.io;         REACTSCAN=https://reactscan.net ;;
+esac
 ROUTER=$(jq -r .contracts.HandlePayRouter.address $D)
 AUTOMATION=$(jq -r .contracts.HandlePayAutomation.address $D)
 REACTIVE=$(jq -r .contracts.HandlePayReactive.address $D)
 USDC=$(jq -r .usdc $D)
-RPC=$SEPOLIA_RPC_URL
+RPC="${ORIGIN_RPC_URL:-${SEPOLIA_RPC_URL:-}}"
 RECIPIENT=$(cast wallet address --private-key "$DEMO_RECIPIENT_PRIVATE_KEY")
 PAYER=$(cast wallet address --private-key "$DEMO_PAYER_PRIVATE_KEY")
 AMOUNT=${DEMO_AMOUNT:-1000000} # 1 USDC
@@ -46,16 +52,16 @@ for i in $(seq 1 30); do
   [ -n "$CB_TX" ] && break
   sleep 10
 done
-[ -n "$CB_TX" ] || { echo "No callback yet. Check https://lasna.reactscan.net/address/$REACTIVE"; exit 1; }
+[ -n "$CB_TX" ] || { echo "No callback yet. Check $REACTSCAN/address/$REACTIVE"; exit 1; }
 echo "   callback tx $CB_TX"
 for a in "$DEMO_SPLIT_SPENDING" "$DEMO_SPLIT_SAVINGS" "$DEMO_SPLIT_INVEST"; do
   echo "   $a USDC balance: $(cast call "$USDC" "balanceOf(address)(uint256)" "$a" --rpc-url "$RPC")"
 done
 jq -n --arg rule "$RULE_TX" --arg a1 "$APPROVE1" --arg a2 "$APPROVE2" --arg pay "$PAY_TX" --arg cb "$CB_TX" \
-  --arg ruleId "$RULE_ID" --arg payId "$PAY_ID" --arg reactive "$REACTIVE" \
-  '{workflow: "A: automatic split", ruleId: $ruleId, paymentId: $payId,
+  --arg ruleId "$RULE_ID" --arg payId "$PAY_ID" --arg reactive "$REACTIVE" --arg ex "$EXPLORER" --arg rs "$REACTSCAN" --arg network "$NETWORK" \
+  '{workflow: "A: automatic split", network: $network, ruleId: $ruleId, paymentId: $payId,
     createRuleTx: $rule, allowanceTx: $a1, payerApproveTx: $a2,
     originPaymentTx: $pay, reactiveContract: $reactive, destinationCallbackTx: $cb,
-    explorer: {origin: ("https://sepolia.etherscan.io/tx/" + $pay), callback: ("https://sepolia.etherscan.io/tx/" + $cb),
-               reactive: ("https://lasna.reactscan.net/address/" + $reactive)}}' > deployments/demo-transactions.json
-echo "== Recorded deployments/demo-transactions.json"
+    explorer: {origin: ($ex + "/tx/" + $pay), callback: ($ex + "/tx/" + $cb),
+               reactive: ($rs + "/address/" + $reactive)}}' > deployments/demo-transactions-${NETWORK}.json
+echo "== Recorded deployments/demo-transactions-${NETWORK}.json"

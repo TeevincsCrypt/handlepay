@@ -119,7 +119,7 @@ function HeroPreview() {
                 <p className="tabular mt-1 text-2xl font-semibold tracking-tight">
                   1,250.00 <span className="text-xs font-medium text-muted">USDC</span>
                 </p>
-                <p className="mt-3 text-[11px] text-muted">Ethereum Sepolia</p>
+                <p className="mt-3 text-[11px] text-muted">{config.networkName}</p>
               </div>
               <div className="rounded-2xl border border-line bg-white p-4">
                 <div className="flex items-center justify-between text-xs text-muted">
@@ -156,7 +156,7 @@ function HeroPreview() {
               <div className="rounded-2xl border border-line bg-white p-4">
                 <p className="text-xs text-muted">Execution path</p>
                 <div className="mt-3 space-y-2 text-[12px]">
-                  {["PaymentSent · Sepolia", "HandlePayReactive · Lasna", "executeSplit · Sepolia"].map((s, i) => (
+                  {[`PaymentSent · ${config.networkName}`, `HandlePayReactive · ${config.reactiveName}`, `executeSplit · ${config.networkName}`].map((s, i) => (
                     <div key={s} className="flex items-center gap-2">
                       <span className={`grid size-5 place-items-center rounded-full text-[10px] font-semibold ${i === 1 ? "bg-accent text-white" : "bg-sunken text-ink-2"}`}>{i + 1}</span>
                       {s}
@@ -211,7 +211,7 @@ function Hero() {
 function BuiltOn() {
   const items = [
     { icon: <Zap className="size-4" />, name: "Reactive Network", note: "event-driven execution" },
-    { icon: <Layers className="size-4" />, name: "Ethereum", note: "Sepolia testnet" },
+    { icon: <Layers className="size-4" />, name: config.networkName, note: config.isTestnet ? "testnet" : "mainnet" },
     { icon: <Coins className="size-4" />, name: "USDC", note: "by Circle" },
     { icon: <PlatformMark platform="farcaster" size={16} />, name: "Farcaster", note: "Sign In With Farcaster" },
     { icon: <PlatformMark platform="telegram" size={16} />, name: "Telegram", note: "Bot API" },
@@ -439,7 +439,7 @@ function ReactiveHub() {
           center
           eyebrow="Powered by Reactive Network"
           title="Connect your social graph to on-chain execution"
-          body="A reactive contract on Lasna subscribes to HandlePay events on Ethereum and calls back into your automations — authenticated, capped and verifiable."
+          body={`A reactive contract on ${config.reactiveName} subscribes to HandlePay events on ${config.networkName} and calls back into your automations — authenticated, capped and verifiable.`}
         />
         <div className="mt-8 flex justify-center">
           <PillLink href={config.reactive ? reactiveUrl() : "#how"}>View the reactive contract</PillLink>
@@ -455,7 +455,7 @@ function ReactiveHub() {
         </div>
         <ol className="mx-auto mt-16 grid max-w-5xl gap-3 md:grid-cols-3">
           {[
-            ["Origin", "Someone pays you through HandlePay. The router emits PaymentSent on Sepolia."],
+            ["Origin", `Someone pays you through HandlePay. The router emits PaymentSent on ${config.networkName}.`],
             ["Reactive", "HandlePayReactive matches it against a mirror of your rules and emits a Callback."],
             ["Callback", "HandlePayAutomation verifies the callback proxy and ReVM ID, re-checks every cap, then pays out."],
           ].map(([t, b], i) => (
@@ -557,7 +557,7 @@ function Cta() {
         <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-accent/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 size-72 rounded-full bg-[#8f86ff]/30 blur-3xl" />
         <h2 className="relative mx-auto max-w-2xl text-[32px] font-semibold leading-tight tracking-[-0.03em] md:text-[44px]">Get paid by your handle in under a minute.</h2>
-        <p className="relative mx-auto mt-4 max-w-lg text-white/65">Connect a wallet, link Farcaster or Telegram, and you&apos;re ready. Testnet only — no real funds.</p>
+        <p className="relative mx-auto mt-4 max-w-lg text-white/65">Connect a wallet, link Farcaster or Telegram, and you&apos;re ready.{config.isTestnet ? " Testnet only — no real funds." : " Now in beta on " + config.networkName + "."}</p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
           <PillLink href="/onboarding" variant="light">
             Get Started <ArrowRight className="size-4" />
@@ -588,7 +588,7 @@ function Footer() {
               {l}
             </a>
           ))}
-          <span>Testnet only · Built for the Reactive Omni Buildathon</span>
+          <span>{config.isTestnet ? "Testnet only" : `Beta on ${config.networkName}`} · Built for the Reactive Omni Buildathon</span>
         </div>
       </div>
     </footer>

@@ -8,6 +8,7 @@ import { shortAddress } from "@/lib/handles";
 import { useSession } from "@/hooks/use-session";
 import { friendlyError } from "@/hooks/use-tx";
 import { Button, cx } from "./ui";
+import { config } from "@/lib/config";
 
 export function ConnectOptions({ onDone }: { onDone?: () => void }) {
   const { connectors, connectAsync, isPending } = useConnect();
@@ -59,7 +60,7 @@ export function WalletButton({ className }: { className?: string }) {
   if (isConnected && chainId !== chain.id) {
     return (
       <Button variant="secondary" size="sm" className={className} onClick={() => switchChain({ chainId: chain.id })}>
-        Switch to Sepolia
+        Switch to {config.networkName}
       </Button>
     );
   }

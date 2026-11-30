@@ -3,6 +3,7 @@ pragma solidity ^0.8.28;
 
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {HandleRegistry} from "./HandleRegistry.sol";
@@ -12,7 +13,7 @@ import {HandleRegistry} from "./HandleRegistry.sol";
 ///         emits `PaymentSent` — the ORIGIN event that the HandlePay reactive contract on
 ///         Reactive Network subscribes to in order to run the recipient's automations.
 /// @dev Non-custodial: funds move straight from sender to recipient in the same transaction.
-contract HandlePayRouter is Ownable2Step, ReentrancyGuard {
+contract HandlePayRouter is Ownable2Step, ReentrancyGuard, Pausable {
     using SafeERC20 for IERC20;
 
     struct Payment {
@@ -60,11 +61,21 @@ contract HandlePayRouter is Ownable2Step, ReentrancyGuard {
         emit TokenSupportUpdated(token, supported);
     }
 
+    /// @notice Emergency stop for new payments (incident response). Never touches user funds.
+    function pause() external onlyOwner {
+        _pause();
+    }
+
+    function unpause() external onlyOwner {
+        _unpause();
+    }
+
     /// @notice Pay a verified social identity. The handle is resolved on-chain at execution
     ///         time, so a stale front-end can never send to a wallet the handle no longer owns.
     function payHandle(address token, uint8 platform, string calldata handle, uint256 amount, string calldata memo)
         external
         nonReentrant
+        whenNotPaused
         returns (uint256 paymentId)
     {
         bytes32 identityId = registry.identityIdOf(platform, handle);
@@ -78,6 +89,7 @@ contract HandlePayRouter is Ownable2Step, ReentrancyGuard {
     function pay(address token, address to, uint256 amount, bytes32 identityId, string calldata memo)
         external
         nonReentrant
+        whenNotPaused
         returns (uint256 paymentId)
     {
         if (identityId != bytes32(0) && registry.walletOf(identityId) != to) revert IdentityWalletMismatch();

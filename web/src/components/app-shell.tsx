@@ -10,6 +10,7 @@ import { WalletButton, ConnectOptions } from "./wallet";
 import { Card, cx } from "./ui";
 import { Logo } from "./logo";
 import { ContractsNotice } from "./common";
+import { config } from "@/lib/config";
 
 const NAV = [
   { href: "/dashboard", label: "Home", icon: Home },
@@ -46,8 +47,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="mt-auto rounded-2xl bg-gradient-to-br from-[#efeeff] to-[#dcd8ff] p-4 text-xs leading-relaxed text-ink-2">
-          <p className="font-semibold text-ink">Testnet</p>
-          Ethereum Sepolia · Reactive Lasna. Test funds only.
+          <p className="font-semibold text-ink">{config.isTestnet ? "Testnet" : "Beta"}</p>
+          {config.networkName} · {config.reactiveName}. {config.isTestnet ? "Test funds only." : "Real funds — start small."}
         </div>
       </aside>
 

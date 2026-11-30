@@ -65,7 +65,7 @@ export function TxSteps({ steps }: { steps: TxStep[] }) {
             <p className={cx(s.status === "idle" && "text-muted")}>{s.label}</p>
             <p className="text-xs text-muted">
               {s.status === "signing" && "Confirm in your wallet…"}
-              {s.status === "pending" && "Waiting for confirmation on Sepolia…"}
+              {s.status === "pending" && `Waiting for confirmation on ${config.networkName}…`}
               {s.status === "done" && !s.hash && "Already set — skipped"}
               {s.status === "error" && <span className="text-danger">{s.error}</span>}
             </p>
@@ -78,6 +78,13 @@ export function TxSteps({ steps }: { steps: TxStep[] }) {
 }
 
 export function ContractsNotice() {
+  if (contractsDeployed && !config.isTestnet) {
+    return (
+      <Notice tone="warn">
+        HandlePay is in beta on {config.networkName}. Contracts are unaudited — use small amounts, and you can pause or cancel any automation at any time.
+      </Notice>
+    );
+  }
   if (contractsDeployed) return null;
   return (
     <Notice tone="warn" title="Contracts not configured">
@@ -88,8 +95,8 @@ export function ContractsNotice() {
 }
 
 /**
- * The Reactive execution path for one automation run: origin event (Sepolia) →
- * Reactive Network contract (Lasna) → authenticated callback (Sepolia).
+ * The Reactive execution path for one automation run: origin event (origin chain) →
+ * Reactive Network contract → authenticated callback (origin chain).
  */
 export function ReactivePipeline({ originTx, callbackTx, compact }: { originTx: string | null; callbackTx: string; compact?: boolean }) {
   const node = (title: string, sub: React.ReactNode, tone: "ink" | "accent" = "ink") => (

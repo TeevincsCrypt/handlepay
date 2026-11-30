@@ -11,6 +11,7 @@ import { ActivityRow } from "@/components/common";
 import { Button, Card, CardHeader, Empty, Skeleton } from "@/components/ui";
 import { ConnectOptions } from "@/components/wallet";
 import { IdentitySection } from "@/components/identity";
+import { config } from "@/lib/config";
 
 export default function Dashboard() {
   const { isConnected } = useAccount();
@@ -28,7 +29,7 @@ export default function Dashboard() {
     return (
       <Card className="mx-auto max-w-md p-6">
         <h1 className="text-lg font-semibold tracking-tight">Welcome to HandlePay</h1>
-        <p className="mb-5 mt-1 text-sm text-muted">Connect a wallet on Ethereum Sepolia to get started.</p>
+        <p className="mb-5 mt-1 text-sm text-muted">Connect a wallet on {config.networkName} to get started.</p>
         <ConnectOptions />
       </Card>
     );
@@ -54,7 +55,7 @@ export default function Dashboard() {
               {balance !== undefined ? formatUsdc(balance) : "—"} <span className="text-lg font-medium text-muted">USDC</span>
             </p>
           )}
-          <p className="relative mt-2 text-xs text-muted">Read live from the USDC contract on Ethereum Sepolia</p>
+          <p className="relative mt-2 text-xs text-muted">Read live from the USDC contract on {config.networkName}</p>
           <div className="relative mt-7 flex flex-wrap gap-2">
             <Link href="/send" className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-ink-2">
               <Send className="size-4" /> Send
