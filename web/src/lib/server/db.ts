@@ -81,7 +81,9 @@ function dbErrorMessage(error: unknown): string {
   if (/invalid path specified/i.test(msg)) return "Database error: SUPABASE_URL looks wrong — it should be just https://<project>.supabase.co.";
   if (/invalid api key|jwt|apikey/i.test(msg)) return "Database error: SUPABASE_SERVICE_ROLE_KEY is invalid — copy the service_role key from Supabase → Project Settings → API.";
   if (/relation .* does not exist|could not find the table/i.test(msg)) return "Database error: tables are missing — run supabase/schema.sql in the Supabase SQL Editor.";
-  if (/permission denied|row-level security/i.test(msg)) return "Database error: permission denied — SUPABASE_SERVICE_ROLE_KEY must be the service_role key, not the anon key.";
+  if (/permission denied|row-level security/i.test(msg)) {
+    return `Database error: permission denied (${msg}). Run the GRANT statements at the end of supabase/schema.sql in the Supabase SQL Editor, and make sure SUPABASE_SERVICE_ROLE_KEY is the service_role/secret key.`;
+  }
   return `Database error: ${msg}`;
 }
 const now = () => new Date().toISOString();

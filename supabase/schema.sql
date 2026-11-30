@@ -109,3 +109,11 @@ alter table payment_transactions enable row level security;
 alter table automations enable row level security;
 alter table automation_executions enable row level security;
 alter table notifications_sent enable row level security;
+
+-- Newer Supabase projects don't automatically grant API roles access to tables created in SQL.
+-- HandlePay's server uses the service_role key only; anon/authenticated get no access (RLS, no policies).
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
