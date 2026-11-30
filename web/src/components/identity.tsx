@@ -136,6 +136,9 @@ export function FarcasterConnect() {
     onError: (e) => setErr(e?.message ?? "Farcaster sign-in failed or timed out."),
   });
   const { signIn, url, isPolling, connect, channelToken } = sign;
+  // Surface errors the auth-kit hook reports without calling onError (e.g. relay/polling failures).
+  const hookError = sign.isError ? sign.error?.message ?? "Farcaster sign-in failed." : null;
+  const shownError = err ?? hookError;
 
   // Start polling exactly once per QR code / channel.
   useEffect(() => {
@@ -175,9 +178,9 @@ export function FarcasterConnect() {
           </div>
         </div>
       )}
-      {err && (
+      {shownError && (
         <Notice tone="danger">
-          <p>{err}</p>
+          <p>{shownError}</p>
           <button onClick={start} className="mt-2 font-medium underline">
             Try again
           </button>
