@@ -145,6 +145,20 @@ help - How HandlePay works
 
 ## Part 8 — Running it safely on mainnet
 
+Everyday owner actions have a helper (run in `contracts/`, it reads your `.env` and `deployments/<NETWORK>.json`):
+
+```bash
+./script/admin.sh status                 # links, cron, pause state, cap, balances, debt
+./script/admin.sh cron-off               # stop Cron ticks (saves REACT when no schedules exist)
+./script/admin.sh cron-on                # needed before using scheduled payments
+./script/admin.sh pause                  # emergency stop (unpause to resume)
+./script/admin.sh set-cap 100            # beta cap per automation run, in USDC
+./script/admin.sh topup-callbacks 0.0002 # ETH credit for callbacks on Base
+./script/admin.sh topup-reactive 1       # REACT credit on Reactive Network
+```
+
+The table below shows the equivalent raw commands.
+
 | Situation | What to do (from the deployer wallet, e.g. with `cast`) |
 |---|---|
 | Something looks wrong | `cast send <ROUTER> "pause()"` and `cast send <AUTOMATION> "pause()"` — stops new payments, new rules and all automation runs. Users can still cancel their rules. `unpause()` to resume. |

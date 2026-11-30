@@ -43,7 +43,7 @@ normalize_key DEPLOYER_PRIVATE_KEY
 normalize_address USDC_ADDRESS
 normalize_address VERIFIER_ADDRESS
 normalize_address CALLBACK_PROXY
-AUTOMATION_FUNDING="${AUTOMATION_FUNDING:-0.02ether}"
+AUTOMATION_FUNDING="${AUTOMATION_FUNDING:-0.0005ether}"
 REACTIVE_FUNDING="${REACTIVE_FUNDING:-1ether}"
 PLATFORM_MAX_PER_EXECUTION="${PLATFORM_MAX_PER_EXECUTION:-0}" # USDC base units, 0 = off
 
@@ -60,8 +60,27 @@ echo "token $USDC_ADDRESS symbol=$SYMBOL decimals=$DECIMALS"
 [ "$DECIMALS" = "6" ] || { echo "Expected a 6-decimal USDC"; exit 1; }
 [[ "$SYMBOL" == *USDC* ]] || { echo "Token symbol is not USDC — double-check USDC_ADDRESS"; exit 1; }
 echo "deployer $DEPLOYER"
-echo "  origin balance:   $(cast balance "$DEPLOYER" --ether --rpc-url "$ORIGIN_RPC_URL") ETH"
-echo "  reactive balance: $(cast balance "$DEPLOYER" --ether --rpc-url "$REACTIVE_RPC_URL") REACT"
+ORIGIN_BAL=$(cast balance "$DEPLOYER" --rpc-url "$ORIGIN_RPC_URL")
+REACTIVE_BAL=$(cast balance "$DEPLOYER" --rpc-url "$REACTIVE_RPC_URL")
+echo "  origin balance:   $(cast from-wei "$ORIGIN_BAL") ETH"
+echo "  reactive balance: $(cast from-wei "$REACTIVE_BAL") REACT"
+
+# Make sure the whole run is affordable BEFORE anything is deployed (no half-finished deploys).
+# Gas estimate: ~8M gas on the origin chain, ~4M on Reactive, at 2x the current gas price,
+# plus a flat allowance for L2 data fees on the origin chain.
+ORIGIN_GP=$(cast gas-price --rpc-url "$ORIGIN_RPC_URL")
+REACTIVE_GP=$(cast gas-price --rpc-url "$REACTIVE_RPC_URL")
+AUTO_WEI=$(cast to-wei "${AUTOMATION_FUNDING%ether}")
+REACT_WEI=$(cast to-wei "${REACTIVE_FUNDING%ether}")
+NEED_ORIGIN=$(awk -v f="$AUTO_WEI" -v gp="$ORIGIN_GP" 'BEGIN { printf "%.0f", f + 8000000*2*gp + 1e14 }')
+NEED_REACTIVE=$(awk -v f="$REACT_WEI" -v gp="$REACTIVE_GP" 'BEGIN { printf "%.0f", f + 4000000*2*gp }')
+echo "  needed (approx):  $(cast from-wei "$NEED_ORIGIN") ETH  /  $(cast from-wei "$NEED_REACTIVE") REACT"
+if ! awk -v b="$ORIGIN_BAL" -v n="$NEED_ORIGIN" 'BEGIN { exit !(b >= n) }'; then
+  echo "Not enough ETH on the origin chain for the full deploy. Add funds or lower AUTOMATION_FUNDING in .env."; exit 1
+fi
+if ! awk -v b="$REACTIVE_BAL" -v n="$NEED_REACTIVE" 'BEGIN { exit !(b >= n) }'; then
+  echo "Not enough REACT on Reactive Network for the full deploy. Add REACT or lower REACTIVE_FUNDING in .env."; exit 1
+fi
 
 if [ "$MAINNET" = "1" ]; then
   echo
