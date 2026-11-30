@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSignIn, QRCode } from "@farcaster/auth-kit";
+import { QRCode } from "@farcaster/auth-kit";
 import { useAccount, useReadContract } from "wagmi";
 import { Check, ExternalLink, Smartphone } from "lucide-react";
 import { api } from "@/lib/api";
@@ -101,64 +101,73 @@ export function IdentityCard({ identity, onChanged }: { identity: IdentityRow; o
 
 export function FarcasterConnect() {
   const { refresh } = useSession();
+  const [url, setUrl] = useState<string | null>(null);
+  const [phase, setPhase] = useState<"idle" | "starting" | "waiting" | "verifying">("idle");
   const [err, setErr] = useState<string | null>(null);
-  const [verifying, setVerifying] = useState(false);
-  // One nonce per attempt: the server binds it to an httpOnly cookie, so fetching it twice would
-  // invalidate the first one and make verification fail after you approve in the Farcaster app.
-  const nonceRef = useRef<Promise<string> | null>(null);
-  const startedFor = useRef<string | null>(null);
-  const verifiedFor = useRef<string | null>(null);
+  const deadline = useRef(0);
 
-  const getNonce = useCallback(() => {
-    if (!nonceRef.current) {
-      nonceRef.current = api<{ nonce: string }>("/api/identity/farcaster/nonce").then((r) => r.nonce);
-    }
-    return nonceRef.current;
-  }, []);
-
-  const sign = useSignIn({
-    nonce: getNonce,
-    timeout: 300_000,
-    onSuccess: async (res) => {
-      if (verifiedFor.current === res.nonce) return; // ignore repeated status callbacks
-      verifiedFor.current = res.nonce;
-      setVerifying(true);
-      setErr(null);
-      try {
-        await api("/api/identity/farcaster/verify", { method: "POST", json: { message: res.message, signature: res.signature, nonce: res.nonce } });
-        refresh();
-      } catch (e) {
-        setErr((e as Error).message);
-      } finally {
-        setVerifying(false);
-      }
-    },
-    onError: (e) => setErr(e?.message ?? "Farcaster sign-in failed or timed out."),
-  });
-  const { signIn, url, isPolling, connect, channelToken } = sign;
-  // Surface errors the auth-kit hook reports without calling onError (e.g. relay/polling failures).
-  const hookError = sign.isError ? sign.error?.message ?? "Farcaster sign-in failed." : null;
-  const shownError = err ?? hookError;
-
-  // Start polling exactly once per QR code / channel.
-  useEffect(() => {
-    if (channelToken && startedFor.current !== channelToken) {
-      startedFor.current = channelToken;
-      signIn();
-    }
-  }, [channelToken, signIn]);
-
-  const start = () => {
-    nonceRef.current = null;
-    verifiedFor.current = null;
+  const start = async () => {
     setErr(null);
-    connect().catch((e) => setErr((e as Error).message));
+    setUrl(null);
+    setPhase("starting");
+    try {
+      const r = await api<{ url: string }>("/api/identity/farcaster/start", { method: "POST" });
+      setUrl(r.url);
+      deadline.current = Date.now() + 5 * 60_000;
+      setPhase("waiting");
+    } catch (e) {
+      setErr((e as Error).message);
+      setPhase("idle");
+    }
   };
+
+  // Ask the server whether the request was approved; the server polls Farcaster and verifies.
+  const check = useCallback(async () => {
+    if (Date.now() > deadline.current) {
+      setPhase("idle");
+      setUrl(null);
+      setErr("The Farcaster request timed out. Start again and approve it within 5 minutes.");
+      return;
+    }
+    try {
+      const r = await api<{ state: "pending" | "linked" }>("/api/identity/farcaster/status");
+      if (r.state === "linked") {
+        setPhase("idle");
+        setUrl(null);
+        refresh();
+      }
+    } catch (e) {
+      setPhase("idle");
+      setUrl(null);
+      setErr((e as Error).message);
+    }
+  }, [refresh]);
+
+  useEffect(() => {
+    if (phase !== "waiting") return;
+    let busy = false;
+    const tick = async () => {
+      if (busy) return;
+      busy = true;
+      await check();
+      busy = false;
+    };
+    const t = setInterval(tick, 2000);
+    // Returning from the Farcaster app: check right away.
+    const onVisible = () => document.visibilityState === "visible" && void tick();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [phase, check]);
 
   return (
     <div className="space-y-4">
       {!url ? (
-        <Button onClick={start}>
+        <Button onClick={start} loading={phase === "starting"}>
           <PlatformMark platform="farcaster" size={18} /> Sign in with Farcaster
         </Button>
       ) : (
@@ -167,20 +176,24 @@ export function FarcasterConnect() {
             <QRCode uri={url} size={168} />
           </div>
           <div className="space-y-3 text-sm">
-            <p className="text-muted">Scan with your phone camera or open the link on the device where your Farcaster app is signed in, then tap <b>Sign in</b> there.</p>
+            <p className="text-muted">
+              Scan with your phone camera, or tap below on the phone where the Farcaster app is installed. Approve with <b>Sign in</b>, then come back here.
+            </p>
             <a href={url} className="inline-flex items-center gap-2 font-medium text-ink hover:underline">
               <Smartphone className="size-4" /> Open in Farcaster <ExternalLink className="size-3" />
             </a>
             <p className="flex items-center gap-2 text-xs text-muted">
-              {(verifying || isPolling) && <span className="pulse-dot size-1.5 rounded-full bg-accent" />}
-              {verifying ? "Approved — verifying your Farcaster account…" : isPolling ? "Waiting for you to approve in the Farcaster app…" : ""}
+              <span className="pulse-dot size-1.5 rounded-full bg-accent" /> Waiting for approval — this updates automatically.
             </p>
+            <button onClick={start} className="text-xs text-muted underline hover:text-ink">
+              Get a new code
+            </button>
           </div>
         </div>
       )}
-      {shownError && (
+      {err && (
         <Notice tone="danger">
-          <p>{shownError}</p>
+          <p>{err}</p>
           <button onClick={start} className="mt-2 font-medium underline">
             Try again
           </button>
