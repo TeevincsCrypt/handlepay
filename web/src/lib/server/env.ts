@@ -27,8 +27,22 @@ export const env = {
   telegramWebhookSecret: () => required("TELEGRAM_WEBHOOK_SECRET"),
   appDomain: () => new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").host,
   optimismRpc: () => process.env.OPTIMISM_RPC_URL || "https://mainnet.optimism.io",
-  supabaseUrl: () => process.env.SUPABASE_URL || undefined,
-  supabaseKey: () => process.env.SUPABASE_SERVICE_ROLE_KEY || undefined,
+  supabaseUrl: () => {
+    // Accept common copy-paste variants: trailing slash, "/rest/v1", or any extra path.
+    const raw = process.env.SUPABASE_URL?.trim();
+    if (!raw) return undefined;
+    let url: URL;
+    try {
+      url = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+    } catch {
+      throw new Error("SUPABASE_URL is not a valid URL. Use your project URL, e.g. https://abcdefgh.supabase.co (Supabase → Project Settings → API).");
+    }
+    if (url.hostname === "supabase.com" || url.hostname.endsWith(".supabase.com")) {
+      throw new Error("SUPABASE_URL is the Supabase dashboard link. Use the project URL instead, e.g. https://abcdefgh.supabase.co (Supabase → Project Settings → API → Project URL).");
+    }
+    return url.origin;
+  },
+  supabaseKey: () => process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || undefined,
   cronSecret: () => process.env.CRON_SECRET || undefined,
 };
 

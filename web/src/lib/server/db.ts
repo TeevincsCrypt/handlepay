@@ -74,6 +74,16 @@ type FileDb = {
 };
 
 const lc = (s: string) => s.toLowerCase();
+
+/** Turn Supabase/PostgREST errors into setup hints an operator can act on. */
+function dbErrorMessage(error: unknown): string {
+  const msg = (error as { message?: string })?.message ?? String(error);
+  if (/invalid path specified/i.test(msg)) return "Database error: SUPABASE_URL looks wrong — it should be just https://<project>.supabase.co.";
+  if (/invalid api key|jwt|apikey/i.test(msg)) return "Database error: SUPABASE_SERVICE_ROLE_KEY is invalid — copy the service_role key from Supabase → Project Settings → API.";
+  if (/relation .* does not exist|could not find the table/i.test(msg)) return "Database error: tables are missing — run supabase/schema.sql in the Supabase SQL Editor.";
+  if (/permission denied|row-level security/i.test(msg)) return "Database error: permission denied — SUPABASE_SERVICE_ROLE_KEY must be the service_role key, not the anon key.";
+  return `Database error: ${msg}`;
+}
 const now = () => new Date().toISOString();
 export const hashCode = (code: string) => createHash("sha256").update(code).digest("hex");
 
@@ -103,7 +113,7 @@ class SupabaseStore implements Store {
   constructor(private sb: SupabaseClient) {}
   private async one<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T | null> {
     const { data, error } = await p;
-    if (error) throw new Error(`Database error: ${(error as { message?: string }).message ?? error}`);
+    if (error) throw new Error(dbErrorMessage(error));
     return data;
   }
   async getUser(w: string) {
@@ -151,7 +161,7 @@ class SupabaseStore implements Store {
       .gt("expires_at", now())
       .select()
       .maybeSingle();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(dbErrorMessage(error));
     return data as LinkCodeRow | null;
   }
   async listSavedWallets(w: string) {
