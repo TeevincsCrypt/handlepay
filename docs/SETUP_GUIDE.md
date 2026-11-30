@@ -71,6 +71,8 @@ Run this **on your computer** (or ask me to do it in a cloud session started on 
 ### 3.1 Install tools (once)
 - Foundry: https://book.getfoundry.sh/getting-started/installation (`curl -L https://foundry.paradigm.xyz | bash`, then `foundryup`)
 - Node.js 20+ and `jq` (`brew install jq` / `apt install jq`)
+- **Windows:** the deploy scripts are bash — install WSL (`wsl --install` in PowerShell, then open Ubuntu) and run everything inside it.
+- The first `forge build`/`forge test` downloads the Solidity 0.8.28 compiler automatically.
 
 ### 3.2 Configure
 ```bash
