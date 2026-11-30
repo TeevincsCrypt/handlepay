@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSignIn, QRCode } from "@farcaster/auth-kit";
 import { useAccount, useReadContract } from "wagmi";
 import { Check, ExternalLink, Smartphone } from "lucide-react";
@@ -103,9 +103,25 @@ export function FarcasterConnect() {
   const { refresh } = useSession();
   const [err, setErr] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
-  const { signIn, url, isPolling, connect, channelToken } = useSignIn({
-    nonce: async () => (await api<{ nonce: string }>("/api/identity/farcaster/nonce")).nonce,
+  // One nonce per attempt: the server binds it to an httpOnly cookie, so fetching it twice would
+  // invalidate the first one and make verification fail after you approve in the Farcaster app.
+  const nonceRef = useRef<Promise<string> | null>(null);
+  const startedFor = useRef<string | null>(null);
+  const verifiedFor = useRef<string | null>(null);
+
+  const getNonce = useCallback(() => {
+    if (!nonceRef.current) {
+      nonceRef.current = api<{ nonce: string }>("/api/identity/farcaster/nonce").then((r) => r.nonce);
+    }
+    return nonceRef.current;
+  }, []);
+
+  const sign = useSignIn({
+    nonce: getNonce,
+    timeout: 300_000,
     onSuccess: async (res) => {
+      if (verifiedFor.current === res.nonce) return; // ignore repeated status callbacks
+      verifiedFor.current = res.nonce;
       setVerifying(true);
       setErr(null);
       try {
@@ -117,17 +133,29 @@ export function FarcasterConnect() {
         setVerifying(false);
       }
     },
-    onError: (e) => setErr(e?.message ?? "Farcaster sign-in failed."),
+    onError: (e) => setErr(e?.message ?? "Farcaster sign-in failed or timed out."),
   });
+  const { signIn, url, isPolling, connect, channelToken } = sign;
 
+  // Start polling exactly once per QR code / channel.
   useEffect(() => {
-    if (channelToken && !isPolling) signIn();
-  }, [channelToken, isPolling, signIn]);
+    if (channelToken && startedFor.current !== channelToken) {
+      startedFor.current = channelToken;
+      signIn();
+    }
+  }, [channelToken, signIn]);
+
+  const start = () => {
+    nonceRef.current = null;
+    verifiedFor.current = null;
+    setErr(null);
+    connect().catch((e) => setErr((e as Error).message));
+  };
 
   return (
     <div className="space-y-4">
       {!url ? (
-        <Button onClick={() => connect().catch((e) => setErr((e as Error).message))}>
+        <Button onClick={start}>
           <PlatformMark platform="farcaster" size={18} /> Sign in with Farcaster
         </Button>
       ) : (
@@ -136,15 +164,25 @@ export function FarcasterConnect() {
             <QRCode uri={url} size={168} />
           </div>
           <div className="space-y-3 text-sm">
-            <p className="text-muted">Scan with your phone camera or open the link on the device where your Farcaster app is signed in.</p>
+            <p className="text-muted">Scan with your phone camera or open the link on the device where your Farcaster app is signed in, then tap <b>Sign in</b> there.</p>
             <a href={url} className="inline-flex items-center gap-2 font-medium text-ink hover:underline">
               <Smartphone className="size-4" /> Open in Farcaster <ExternalLink className="size-3" />
             </a>
-            <p className="text-xs text-muted">{verifying ? "Verifying signature…" : isPolling ? "Waiting for approval…" : ""}</p>
+            <p className="flex items-center gap-2 text-xs text-muted">
+              {(verifying || isPolling) && <span className="pulse-dot size-1.5 rounded-full bg-accent" />}
+              {verifying ? "Approved — verifying your Farcaster account…" : isPolling ? "Waiting for you to approve in the Farcaster app…" : ""}
+            </p>
           </div>
         </div>
       )}
-      {err && <Notice tone="danger">{err}</Notice>}
+      {err && (
+        <Notice tone="danger">
+          <p>{err}</p>
+          <button onClick={start} className="mt-2 font-medium underline">
+            Try again
+          </button>
+        </Notice>
+      )}
     </div>
   );
 }

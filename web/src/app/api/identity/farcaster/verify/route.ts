@@ -20,8 +20,9 @@ export const POST = handler(async (req: Request) => {
   if (!walletBelongsToFid(address, profile)) {
     throw new HttpError(
       403,
-      `Your connected wallet ${shortAddress(address)} isn't verified on @${profile.username}. Add it under Verified Addresses in your Farcaster client, or connect a wallet that is.` +
-        (profile.source === "fname-registry" ? " (Without a Neynar key only the custody wallet is accepted.)" : ""),
+      `Signed in as @${profile.username}, but your connected wallet ${shortAddress(address)} isn't linked to that Farcaster account. ` +
+        `In the Farcaster app go to Settings → Verified Addresses and add ${shortAddress(address)}, then try again — or connect a wallet that's already verified there.` +
+        (profile.source === "fname-registry" ? " (This server has no Neynar key, so only the account's custody wallet is accepted.)" : ""),
     );
   }
   const handle = normalizeHandle(profile.username);
