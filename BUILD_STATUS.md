@@ -15,7 +15,7 @@ _Last updated: 2026-11-29_
 | Farcaster identity (SIWF + verified address check) | ✅ Implemented · ⏳ needs `NEYNAR_API_KEY` (optional) + live test |
 | Telegram identity + bot | ✅ Implemented, linking verified via webhook in local E2E · ⏳ needs bot token + public URL |
 | Web app hosting | ✅ Live on Vercel (Root Directory `web`) — env vars in progress, see `docs/SETUP_GUIDE.md` |
-| Mainnet deployment | ✅ Deployed on Base + Reactive mainnet (addresses below) · ⏳ first live origin → callback run pending |
+| Mainnet deployment | ✅ Deployed on Base + Reactive mainnet (addresses below) · ✅ live split + scheduled payments executed (hashes below) |
 
 ## Completed
 
