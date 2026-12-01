@@ -4,7 +4,7 @@ import type { Instruction } from "./ai";
 import type { ProposedAction, ResolvedRecipient, SplitLeg } from "../actions";
 import { ZERO_BYTES32 } from "../actions";
 import { identityId, normalizeHandle, shortAddress, toUnits, fromUnits, formatUsdc } from "../handles";
-import { resolveHandleOnChain, ownerRules, usdcBalance } from "./chain";
+import { resolveHandleOnChain, ownerRules, usdcBalance, platformCapUsdc } from "./chain";
 import { db } from "./db";
 import type { Platform } from "../config";
 
@@ -148,8 +148,17 @@ export async function planFromInstruction(ins: Instruction, wallet: Address): Pr
       if (ctx.errors.length || !minTrigger) return { action: null, errors: ctx.errors };
 
       const pctLegsTotal = legs.reduce((a, l) => a + (l.percent ?? 0), 0);
-      const perExecDefault = fixedTotal > 0 && pctLegsTotal === 0 ? fixedTotal : DEFAULT_SPLIT_PER_EXECUTION;
+      // Stay inside the on-chain beta cap (HandlePayAutomation.platformMaxPerExecution).
+      const cap = await platformCapUsdc();
+      const capped = (v: number) => (cap !== null ? Math.min(v, cap) : v);
+      const perExecDefault = fixedTotal > 0 && pctLegsTotal === 0 ? fixedTotal : capped(DEFAULT_SPLIT_PER_EXECUTION);
       const maxPer = s.max_per_execution ? amountOk(s.max_per_execution, "Per-execution cap", ctx, 1_000_000) : String(perExecDefault);
+      if (cap !== null && maxPer && Number(maxPer) > cap) {
+        ctx.errors.push(`HandlePay's beta limit is ${cap} USDC per automation run — use a per-execution cap of ${cap} or less.`);
+      }
+      if (cap !== null && fixedTotal > cap) {
+        ctx.errors.push(`The fixed amounts (${fixedTotal} USDC) are above HandlePay's beta limit of ${cap} USDC per run.`);
+      }
       const maxTotal = s.total_cap ? amountOk(s.total_cap, "Total cap", ctx, 10_000_000) : String(Number(maxPer) * 10);
       if (!maxPer || !maxTotal || ctx.errors.length) return { action: null, errors: ctx.errors };
       if (Number(maxTotal) < Number(maxPer)) return { action: null, errors: ["The total cap must be at least the per-execution cap."] };
@@ -187,6 +196,10 @@ export async function planFromInstruction(ins: Instruction, wallet: Address): Pr
         label = `Every ${interval >= 3600 ? `${(interval / 3600).toFixed(interval % 3600 ? 1 : 0)} h` : `${Math.round(interval / 60)} min`}`;
       } else ctx.errors.push("Custom schedules must repeat at least every 60 seconds.");
       const maxExec = s.max_executions && s.max_executions > 0 ? Math.min(Math.floor(s.max_executions), 520) : DEFAULT_SCHEDULE_EXECUTIONS;
+      const schedCap = await platformCapUsdc();
+      if (amount && schedCap !== null && Number(amount) > schedCap) {
+        ctx.errors.push(`HandlePay's beta limit is ${schedCap} USDC per automation run — schedule ${schedCap} USDC or less per payment.`);
+      }
       if (!amount || !recipient || ctx.errors.length) return { action: null, errors: ctx.errors };
       const maxTotal = s.total_cap ? amountOk(s.total_cap, "Total cap", ctx, 10_000_000) : fromUnits(toUnits(amount) * BigInt(maxExec));
       if (!maxTotal || Number(maxTotal) < Number(amount)) return { action: null, errors: [...ctx.errors, "The total cap must cover at least one payment."] };

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useAccount, useConfig } from "wagmi";
+import { useAccount, useConfig, useReadContract } from "wagmi";
+import { handlePayAutomationAbi } from "@/lib/abi";
 import { ArrowRight, CalendarClock, CheckCircle2, PauseCircle, PlayCircle, ShieldCheck, Split, XCircle } from "lucide-react";
 import Link from "next/link";
 import type { ProposedAction, ResolvedRecipient } from "@/lib/actions";
@@ -60,6 +61,28 @@ export function ActionPreview({ action: initial, onExecuted }: { action: Propose
       setErr(friendlyError(e));
     }
   };
+
+  // Live beta cap from HandlePayAutomation.platformMaxPerExecution (0 = none).
+  const capRead = useReadContract({
+    address: config.automation,
+    abi: handlePayAutomationAbi,
+    functionName: "platformMaxPerExecution",
+    query: { enabled: Boolean(config.automation) && (action.type === "split_rule" || action.type === "scheduled") },
+  });
+  const capUsdc = capRead.data && capRead.data > 0n ? Number(capRead.data) / 1e6 : null;
+  const capProblem = (() => {
+    if (action.type === "split_rule") {
+      if (capUsdc !== null && Number(action.maxPerExecution) > capUsdc)
+        return `HandlePay's beta limit is ${capUsdc} USDC per run — set "Max per execution" to ${capUsdc} or less.`;
+      if (!(Number(action.maxPerExecution) > 0)) return `"Max per execution" must be greater than 0.`;
+      if (Number(action.maxTotal) < Number(action.maxPerExecution)) return `"Lifetime cap" must be at least "Max per execution".`;
+    }
+    if (action.type === "scheduled") {
+      if (capUsdc !== null && Number(action.amount) > capUsdc) return `HandlePay's beta limit is ${capUsdc} USDC per payment.`;
+      if (Number(action.maxTotal) < Number(action.amount)) return `"Lifetime cap" must cover at least one payment.`;
+    }
+    return null;
+  })();
 
   const capInput = (key: "maxPerExecution" | "maxTotal") =>
     action.type === "split_rule" || action.type === "scheduled" ? (
@@ -139,8 +162,9 @@ export function ActionPreview({ action: initial, onExecuted }: { action: Propose
         </p>
       )}
 
+      {capProblem && !done && <Notice tone="warn">{capProblem}</Notice>}
       {!done && (
-        <Button onClick={execute} loading={running} disabled={!config.router} className="w-full sm:w-auto" variant="primary" size="lg">
+        <Button onClick={execute} loading={running} disabled={!config.router || Boolean(capProblem)} className="w-full sm:w-auto" variant="primary" size="lg">
           {action.type === "payment" ? "Approve & send" : action.type === "manage" ? "Confirm in wallet" : "Approve & activate"}
         </Button>
       )}

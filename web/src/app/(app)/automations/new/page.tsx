@@ -59,7 +59,7 @@ function Builder() {
         if (pct > 100) throw new Error(`Percentages add up to ${pct}% — the maximum is 100%.`);
         if (fixed > Number(trigger)) throw new Error("Fixed amounts can't exceed the trigger amount.");
         if (legs.some((l) => !(Number(l.value) > 0))) throw new Error("Every recipient needs a share greater than zero.");
-        const perExec = pct > 0 ? "1000" : String(fixed);
+        const perExec = pct > 0 ? "100" : String(fixed);
         setAction({
           type: "split_rule",
           name: resolved.map((r, i) => `${legs[i].mode === "percent" ? legs[i].value + "%" : legs[i].value} → ${r.display}`).join(", ").slice(0, 64),

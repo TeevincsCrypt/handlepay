@@ -29,6 +29,15 @@ export async function usdcBalance(wallet: Address): Promise<bigint> {
   return publicClient.readContract({ address: config.usdc, abi: erc20Abi, functionName: "balanceOf", args: [wallet] });
 }
 
+/** Platform beta cap per automation run, in USDC (null = no cap). */
+export async function platformCapUsdc(): Promise<number | null> {
+  const { automation } = requireDeployed();
+  const cap = await publicClient
+    .readContract({ address: automation, abi: handlePayAutomationAbi, functionName: "platformMaxPerExecution" })
+    .catch(() => 0n);
+  return cap > 0n ? Number(cap) / 1e6 : null;
+}
+
 export async function ownerRules(owner: Address) {
   const { automation } = requireDeployed();
   const ids = await publicClient.readContract({ address: automation, abi: handlePayAutomationAbi, functionName: "getOwnerRules", args: [owner] });
