@@ -195,7 +195,7 @@ for sc, start, dur, lines in timeline:
         parts = chunks(sc["lines"][i]); tot = sum(len(p) for p in parts); t = t0
         for p in parts:
             pd = d * len(p) / tot
-            ev.append(f"Dialogue: 0,{ts(t)},{ts(t + pd + 0.05)},Cap,,0,0,0,,{p}")
+            ev.append(f"Dialogue: 0,{ts(t)},{ts(t + pd - 0.02)},Cap,,0,0,0,,{p}")
             t += pd
 ass = f"""[Script Info]
 ScriptType: v4.00+

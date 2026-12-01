@@ -92,10 +92,10 @@ SCENES = [
         "When a payment is due, it calls back to Base, and the payment executes.",
         "First run: 1 of 2. Two minutes later: 2 of 2, 0.40 USDC paid, and the rule ends at its limit.",
     ]),
-    dict(id="schedact", chip="Step 5 · Same verifiable trail", segs=[(V2, 284, 295)], zoom=(300, 200, 900, None), lines=[
+    dict(id="schedact", chip="Step 5 · Same verifiable trail", segs=[(V2, 289.5, 295.5)], zoom=(300, 150, 900, None), lines=[
         "In Activity, each scheduled payment has the same trail: a Cron tick, my reactive contract, and the callback on Base.",
     ]),
-    dict(id="home", chip="The result", segs=[(V2, 296, 306)], zoom=(290, 205, 940, None), lines=[
+    dict(id="home", chip="The result", segs=[(V2, 296, 297.9)], zoom=(290, 205, 940, None), lines=[
         "Home sums it up: three runs by Reactive Network, 0.60 USDC automated, zero failures.",
         "And my split is still active, ready for the next payment.",
     ]),
