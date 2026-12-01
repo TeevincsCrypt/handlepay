@@ -61,7 +61,12 @@ Linking and admin transactions (Reactive mainnet):
 
 ## Reactive transaction hashes (origin → callback)
 
-_Pending the first live split on Base._ Recorded here once the demo payment runs.
+First live split executed on Base + Reactive mainnet (2026-12-01).
+
+- Origin (`PaymentSent`, 1 USDC to farcaster:@teevincs): [`0xa92930a18bc6ebc6419216699b6dc6f4419b83e2ec817b14ee77fbd251d93d2c`](https://basescan.org/tx/0xa92930a18bc6ebc6419216699b6dc6f4419b83e2ec817b14ee77fbd251d93d2c)
+- Reactive execution: see [Reactscan](https://reactscan.net/address/0x0dD97a8C7Dc1F143f682BD5c306BF00efc9396B9) → Reactive Executions
+- Callback (`executeSplit`, 0.20 USDC → savings): `0x18dd…4ff6` (full hash to be added)
+- Scheduled payment callbacks (Reactive Cron): `0xa1e1…f9ea`, `0xa05a…ecc2` (full hashes to be added)
 
 ## Remaining tasks
 

@@ -58,7 +58,7 @@ Savings / recipients ◀──USDC── HandlePayAutomation (Base) ◀──aut
 ### Reactive workflow: live transactions
 | Step | Transaction |
 |---|---|
-| 1. Origin: `PaymentSent` on Base (1 USDC paid to `farcaster:@teevincs`) | `0xa929…3d2c` *(paste the full hash)* |
+| 1. Origin: `PaymentSent` on Base (1 USDC paid to `farcaster:@teevincs`) | [`0xa92930a18bc6ebc6419216699b6dc6f4419b83e2ec817b14ee77fbd251d93d2c`](https://basescan.org/tx/0xa92930a18bc6ebc6419216699b6dc6f4419b83e2ec817b14ee77fbd251d93d2c) |
 | 2. Reactive Network: HandlePayReactive reacts | see [Reactscan](https://reactscan.net/address/0x0dD97a8C7Dc1F143f682BD5c306BF00efc9396B9) |
 | 3. Callback: `executeSplit` on HandlePayAutomation (0.20 USDC → savings) | `0x18dd…4ff6` *(paste the full hash)* |
 | Scheduled payment run 1 (Cron → callback) | `0xa1e1…f9ea` *(paste the full hash)* |
