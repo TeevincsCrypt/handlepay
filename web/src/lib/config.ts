@@ -15,6 +15,8 @@ type Preset = {
   name: string; // "Base"
   explorer: string;
   defaultRpc: string;
+  /** Extra public RPCs tried automatically when one is rate-limited or down. */
+  fallbackRpcs: string[];
   defaultUsdc?: Address;
   testnet: boolean;
   reactive: { chainId: number; name: string; explorer: string };
@@ -26,6 +28,7 @@ const PRESETS: Record<string, Preset> = {
     name: "Ethereum Sepolia",
     explorer: "https://sepolia.etherscan.io",
     defaultRpc: "https://ethereum-sepolia-rpc.publicnode.com",
+    fallbackRpcs: ["https://sepolia.drpc.org"],
     // Circle's official USDC on Ethereum Sepolia.
     defaultUsdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
     testnet: true,
@@ -36,6 +39,7 @@ const PRESETS: Record<string, Preset> = {
     name: "Base",
     explorer: "https://basescan.org",
     defaultRpc: "https://mainnet.base.org",
+    fallbackRpcs: ["https://base-rpc.publicnode.com", "https://base.drpc.org"],
     testnet: false,
     reactive: { chainId: 1597, name: "Reactive Network", explorer: "https://reactscan.net" },
   },
@@ -44,6 +48,7 @@ const PRESETS: Record<string, Preset> = {
     name: "Ethereum",
     explorer: "https://etherscan.io",
     defaultRpc: "https://ethereum-rpc.publicnode.com",
+    fallbackRpcs: ["https://eth.drpc.org"],
     testnet: false,
     reactive: { chainId: 1597, name: "Reactive Network", explorer: "https://reactscan.net" },
   },
@@ -67,6 +72,14 @@ export const config = {
   isTestnet: preset.testnet,
   reactiveName: preset.reactive.name,
   rpcUrl: process.env.NEXT_PUBLIC_RPC_URL || process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || preset.defaultRpc,
+  /** Ordered RPC list: your configured URL first, then the network's default and public fallbacks. */
+  rpcUrls: [
+    ...new Set(
+      [process.env.NEXT_PUBLIC_RPC_URL, process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL, preset.defaultRpc, ...preset.fallbackRpcs].filter(
+        (u): u is string => Boolean(u),
+      ),
+    ),
+  ],
   explorer: preset.explorer,
   reactiveExplorer: preset.reactive.explorer,
   usdc: addr(process.env.NEXT_PUBLIC_USDC_ADDRESS) ?? preset.defaultUsdc ?? (zeroAddress as Address),

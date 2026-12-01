@@ -1,5 +1,5 @@
 import "server-only";
-import { getAbiItem, type Address, type Log } from "viem";
+import { decodeEventLog, type Address, type Log } from "viem";
 import { handlePayAutomationAbi, handlePayRouterAbi, handleRegistryAbi } from "../abi";
 import { config, PLATFORM_NAME } from "../config";
 import { publicClient, requireDeployed } from "./chain";
@@ -8,6 +8,12 @@ import { ZERO_BYTES32 } from "../actions";
 /**
  * Builds a user's activity feed directly from on-chain logs (the source of truth).
  * No records are synthesized: every item corresponds to a real event with a real tx hash.
+ *
+ * RPC-friendly design (public RPCs rate-limit aggressively):
+ *  - one log query per contract per block range (no per-user topic queries), filtered in memory;
+ *  - a process-wide incremental cache: after the first scan only new blocks are fetched;
+ *  - requests run sequentially, and concurrent callers share one in-flight sync;
+ *  - block timestamps are cached forever.
  */
 
 export type ActivityItem = {
@@ -27,116 +33,170 @@ export type ActivityItem = {
   legs: { recipient: Address; amount: string }[];
 };
 
-const ev = {
-  paymentSent: getAbiItem({ abi: handlePayRouterAbi, name: "PaymentSent" }),
-  splitExecuted: getAbiItem({ abi: handlePayAutomationAbi, name: "SplitExecuted" }),
-  scheduledExecuted: getAbiItem({ abi: handlePayAutomationAbi, name: "ScheduledExecuted" }),
-  executionFailed: getAbiItem({ abi: handlePayAutomationAbi, name: "ExecutionFailed" }),
-  legPaid: getAbiItem({ abi: handlePayAutomationAbi, name: "LegPaid" }),
-};
+type Decoded = { log: Log; name: string; args: Record<string, unknown> };
 
-const CHUNK = BigInt(process.env.LOG_CHUNK_BLOCKS ?? "40000");
+const CHUNK = BigInt(process.env.LOG_CHUNK_BLOCKS ?? "10000");
+const TTL_MS = 12_000;
 
-async function logsChunked<T>(fetcher: (from: bigint, to: bigint) => Promise<T[]>): Promise<T[]> {
-  const latest = await publicClient.getBlockNumber();
-  const out: T[] = [];
-  for (let from = config.deployBlock; from <= latest; from += CHUNK) {
-    const to = from + CHUNK - 1n > latest ? latest : from + CHUNK - 1n;
-    out.push(...(await fetcher(from, to)));
+type Cache = { scannedTo: bigint; router: Decoded[]; automation: Decoded[]; at: number };
+let cache: Cache | null = null;
+let inflight: Promise<Cache> | null = null;
+const blockTime = new Map<string, number>();
+const handleOf = new Map<string, string | null>();
+
+function decode(abi: typeof handlePayRouterAbi | typeof handlePayAutomationAbi, logs: Log[]): Decoded[] {
+  const out: Decoded[] = [];
+  for (const log of logs) {
+    try {
+      const d = decodeEventLog({ abi, data: log.data, topics: log.topics });
+      out.push({ log, name: d.eventName as string, args: (d.args ?? {}) as Record<string, unknown> });
+    } catch {
+      /* not one of ours */
+    }
   }
   return out;
 }
 
-const cache = new Map<string, { at: number; items: ActivityItem[] }>();
+async function sync(): Promise<Cache> {
+  if (cache && Date.now() - cache.at < TTL_MS) return cache;
+  if (inflight) return inflight;
+  inflight = (async () => {
+    const { router, automation } = requireDeployed();
+    const latest = await publicClient.getBlockNumber();
+    const start = cache ? cache.scannedTo + 1n : config.deployBlock;
+    const r: Decoded[] = [];
+    const a: Decoded[] = [];
+    for (let from = start; from <= latest; from += CHUNK) {
+      const to = from + CHUNK - 1n > latest ? latest : from + CHUNK - 1n;
+      r.push(...decode(handlePayRouterAbi, await publicClient.getLogs({ address: router, fromBlock: from, toBlock: to })));
+      a.push(...decode(handlePayAutomationAbi, await publicClient.getLogs({ address: automation, fromBlock: from, toBlock: to })));
+    }
+    cache = {
+      scannedTo: latest,
+      router: (cache?.router ?? []).concat(r),
+      automation: (cache?.automation ?? []).concat(a),
+      at: Date.now(),
+    };
+    return cache;
+  })().finally(() => {
+    inflight = null;
+  });
+  return inflight;
+}
+
+async function timestamps(blocks: string[]) {
+  for (const b of blocks) {
+    if (blockTime.has(b)) continue;
+    const blk = await publicClient.getBlock({ blockNumber: BigInt(b) });
+    blockTime.set(b, Number(blk.timestamp));
+  }
+}
+
+async function handles(ids: `0x${string}`[]) {
+  const { registry } = requireDeployed();
+  for (const id of ids) {
+    if (handleOf.has(id)) continue;
+    const idn = await publicClient.readContract({ address: registry, abi: handleRegistryAbi, functionName: "getIdentity", args: [id] });
+    handleOf.set(id, idn.handle ? `${PLATFORM_NAME[idn.platform]}:@${idn.handle}` : null);
+  }
+}
+
+const eq = (a: unknown, b: string) => typeof a === "string" && a.toLowerCase() === b;
 
 export async function getActivity(wallet: Address): Promise<ActivityItem[]> {
-  const key = wallet.toLowerCase();
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < 10_000) return hit.items;
+  const me = wallet.toLowerCase();
+  const { router: routerLogs, automation: autoLogs } = await sync();
 
-  const { router, automation, registry } = requireDeployed();
-  const ruleIds = await publicClient.readContract({ address: automation, abi: handlePayAutomationAbi, functionName: "getOwnerRules", args: [wallet] });
-
-  const [sent, received, splits, scheduled, failed, legsToMe, legsOfMine] = await Promise.all([
-    logsChunked((fromBlock, toBlock) => publicClient.getLogs({ address: router, event: ev.paymentSent, args: { from: wallet }, fromBlock, toBlock })),
-    logsChunked((fromBlock, toBlock) => publicClient.getLogs({ address: router, event: ev.paymentSent, args: { to: wallet }, fromBlock, toBlock })),
-    logsChunked((fromBlock, toBlock) => publicClient.getLogs({ address: automation, event: ev.splitExecuted, args: { owner: wallet }, fromBlock, toBlock })),
-    logsChunked((fromBlock, toBlock) => publicClient.getLogs({ address: automation, event: ev.scheduledExecuted, args: { owner: wallet }, fromBlock, toBlock })),
-    ruleIds.length
-      ? logsChunked((fromBlock, toBlock) => publicClient.getLogs({ address: automation, event: ev.executionFailed, args: { ruleId: [...ruleIds] }, fromBlock, toBlock }))
-      : Promise.resolve([]),
-    logsChunked((fromBlock, toBlock) => publicClient.getLogs({ address: automation, event: ev.legPaid, args: { recipient: wallet }, fromBlock, toBlock })),
-    ruleIds.length
-      ? logsChunked((fromBlock, toBlock) => publicClient.getLogs({ address: automation, event: ev.legPaid, args: { ruleId: [...ruleIds] }, fromBlock, toBlock }))
-      : Promise.resolve([]),
-  ]);
-
-  // Origin payment tx for each split (paymentId → PaymentSent tx).
-  const paymentIds = [...new Set(splits.map((l) => l.args.paymentId!).concat(failed.map((l) => l.args.paymentId!).filter((p) => p > 0n)))];
-  const originLogs = paymentIds.length
-    ? await logsChunked((fromBlock, toBlock) => publicClient.getLogs({ address: router, event: ev.paymentSent, args: { paymentId: paymentIds }, fromBlock, toBlock }))
-    : [];
-  const originTx = new Map(originLogs.map((l) => [l.args.paymentId!.toString(), l.transactionHash!]));
-
+  // My rules: from RuleCreated events (owner indexed).
+  const myRules = new Set(
+    autoLogs.filter((d) => d.name === "RuleCreated" && eq(d.args.owner, me)).map((d) => String(d.args.ruleId)),
+  );
+  const paymentTx = new Map(
+    routerLogs.filter((d) => d.name === "PaymentSent").map((d) => [String(d.args.paymentId), d.log.transactionHash!]),
+  );
   const legsByTx = new Map<string, { recipient: Address; amount: string }[]>();
-  for (const l of legsOfMine) {
-    const arr = legsByTx.get(l.transactionHash!) ?? [];
-    arr.push({ recipient: l.args.recipient!, amount: l.args.amount!.toString() });
-    legsByTx.set(l.transactionHash!, arr);
+  for (const d of autoLogs) {
+    if (d.name !== "LegPaid" || !myRules.has(String(d.args.ruleId))) continue;
+    const arr = legsByTx.get(d.log.transactionHash!) ?? [];
+    arr.push({ recipient: d.args.recipient as Address, amount: String(d.args.amount) });
+    legsByTx.set(d.log.transactionHash!, arr);
   }
 
-  const items: ActivityItem[] = [];
   const base = (l: Log) => ({
     id: `${l.transactionHash}-${l.logIndex}`,
     txHash: l.transactionHash!,
     blockNumber: l.blockNumber!.toString(),
     timestamp: null,
-    counterpartyHandle: null,
-    ruleId: null,
-    paymentId: null,
-    originTxHash: null,
-    memo: null,
-    reason: null,
-    legs: [],
+    counterpartyHandle: null as string | null,
+    ruleId: null as string | null,
+    paymentId: null as string | null,
+    originTxHash: null as `0x${string}` | null,
+    memo: null as string | null,
+    reason: null as string | null,
+    legs: [] as { recipient: Address; amount: string }[],
   });
-  for (const l of sent)
-    items.push({ ...base(l), kind: "payment_sent", amount: l.args.amount!.toString(), counterparty: l.args.to!, paymentId: l.args.paymentId!.toString(), memo: l.args.memo || null, counterpartyHandle: l.args.identityId !== ZERO_BYTES32 ? l.args.identityId! : null });
-  for (const l of received)
-    items.push({ ...base(l), kind: "payment_received", amount: l.args.amount!.toString(), counterparty: l.args.from!, paymentId: l.args.paymentId!.toString(), memo: l.args.memo || null });
-  for (const l of splits)
-    items.push({ ...base(l), kind: "split_executed", amount: l.args.total!.toString(), counterparty: null, ruleId: l.args.ruleId!.toString(), paymentId: l.args.paymentId!.toString(), originTxHash: originTx.get(l.args.paymentId!.toString()) ?? null, legs: legsByTx.get(l.transactionHash!) ?? [] });
-  for (const l of scheduled)
-    items.push({ ...base(l), kind: "scheduled_executed", amount: l.args.amount!.toString(), counterparty: legsByTx.get(l.transactionHash!)?.find(() => true)?.recipient ?? null, ruleId: l.args.ruleId!.toString(), legs: legsByTx.get(l.transactionHash!) ?? [] });
-  for (const l of failed)
-    items.push({ ...base(l), kind: "execution_failed", amount: null, counterparty: null, ruleId: l.args.ruleId!.toString(), paymentId: l.args.paymentId ? l.args.paymentId.toString() : null, originTxHash: l.args.paymentId ? originTx.get(l.args.paymentId.toString()) ?? null : null, reason: l.args.reason ?? null });
-  for (const l of legsToMe)
-    items.push({ ...base(l), kind: "automation_received", amount: l.args.amount!.toString(), counterparty: null, ruleId: l.args.ruleId!.toString() });
 
-  // Timestamps (bounded number of distinct blocks).
-  const blocks = [...new Set(items.map((i) => i.blockNumber))].slice(-200);
-  const ts = new Map<string, number>();
-  await Promise.all(
-    blocks.map(async (b) => {
-      const blk = await publicClient.getBlock({ blockNumber: BigInt(b) });
-      ts.set(b, Number(blk.timestamp));
-    }),
-  );
-
-  // Replace identityIds with handles from the registry.
-  const ids = [...new Set(items.map((i) => i.counterpartyHandle).filter(Boolean))] as `0x${string}`[];
-  const handles = new Map<string, string>();
-  await Promise.all(
-    ids.map(async (id) => {
-      const idn = await publicClient.readContract({ address: registry, abi: handleRegistryAbi, functionName: "getIdentity", args: [id] });
-      if (idn.handle) handles.set(id, `${PLATFORM_NAME[idn.platform]}:@${idn.handle}`);
-    }),
-  );
-
-  for (const i of items) {
-    i.timestamp = ts.get(i.blockNumber) ?? null;
-    if (i.counterpartyHandle) i.counterpartyHandle = handles.get(i.counterpartyHandle) ?? null;
+  const items: ActivityItem[] = [];
+  for (const d of routerLogs) {
+    if (d.name !== "PaymentSent") continue;
+    const a = d.args;
+    if (eq(a.from, me)) {
+      items.push({
+        ...base(d.log),
+        kind: "payment_sent",
+        amount: String(a.amount),
+        counterparty: a.to as Address,
+        paymentId: String(a.paymentId),
+        memo: (a.memo as string) || null,
+        counterpartyHandle: a.identityId !== ZERO_BYTES32 ? (a.identityId as string) : null,
+      });
+    }
+    if (eq(a.to, me)) {
+      items.push({ ...base(d.log), kind: "payment_received", amount: String(a.amount), counterparty: a.from as Address, paymentId: String(a.paymentId), memo: (a.memo as string) || null });
+    }
   }
-  items.sort((a, b) => Number(BigInt(b.blockNumber) - BigInt(a.blockNumber)));
-  cache.set(key, { at: Date.now(), items });
-  return items;
+  for (const d of autoLogs) {
+    const a = d.args;
+    if (d.name === "SplitExecuted" && eq(a.owner, me)) {
+      items.push({
+        ...base(d.log),
+        kind: "split_executed",
+        amount: String(a.total),
+        counterparty: null,
+        ruleId: String(a.ruleId),
+        paymentId: String(a.paymentId),
+        originTxHash: paymentTx.get(String(a.paymentId)) ?? null,
+        legs: legsByTx.get(d.log.transactionHash!) ?? [],
+      });
+    } else if (d.name === "ScheduledExecuted" && eq(a.owner, me)) {
+      const legs = legsByTx.get(d.log.transactionHash!) ?? [];
+      items.push({ ...base(d.log), kind: "scheduled_executed", amount: String(a.amount), counterparty: legs[0]?.recipient ?? null, ruleId: String(a.ruleId), legs });
+    } else if (d.name === "ExecutionFailed" && myRules.has(String(a.ruleId))) {
+      const pid = a.paymentId ? String(a.paymentId) : null;
+      items.push({
+        ...base(d.log),
+        kind: "execution_failed",
+        amount: null,
+        counterparty: null,
+        ruleId: String(a.ruleId),
+        paymentId: pid && pid !== "0" ? pid : null,
+        originTxHash: pid && pid !== "0" ? paymentTx.get(pid) ?? null : null,
+        reason: (a.reason as string) ?? null,
+      });
+    } else if (d.name === "LegPaid" && eq(a.recipient, me)) {
+      items.push({ ...base(d.log), kind: "automation_received", amount: String(a.amount), counterparty: null, ruleId: String(a.ruleId) });
+    }
+  }
+
+  items.sort((x, y) => Number(BigInt(y.blockNumber) - BigInt(x.blockNumber)));
+  const recent = items.slice(0, 100);
+
+  // Enrich (cached, sequential): block timestamps and handles of identities paid.
+  await timestamps([...new Set(recent.map((i) => i.blockNumber))]).catch(() => {});
+  await handles([...new Set(recent.map((i) => i.counterpartyHandle).filter(Boolean))] as `0x${string}`[]).catch(() => {});
+  for (const i of recent) {
+    i.timestamp = blockTime.get(i.blockNumber) ?? null;
+    if (i.counterpartyHandle) i.counterpartyHandle = handleOf.get(i.counterpartyHandle) ?? null;
+  }
+  return recent;
 }

@@ -1,10 +1,15 @@
 import "server-only";
-import { createPublicClient, http, zeroAddress, type Address } from "viem";
+import { createPublicClient, fallback, http, zeroAddress, type Address } from "viem";
 import { chain, config, PLATFORM, type Platform } from "../config";
 import { handleRegistryAbi, handlePayAutomationAbi, erc20Abi } from "../abi";
 import { HttpError } from "./session";
 
-export const publicClient = createPublicClient({ chain, transport: http(config.rpcUrl) });
+/** Server reads: optional server-only SERVER_RPC_URL (keeps a keyed provider URL private), then the public list. */
+const serverRpcs = [...new Set([process.env.SERVER_RPC_URL, ...config.rpcUrls].filter((u): u is string => Boolean(u)))];
+export const publicClient = createPublicClient({
+  chain,
+  transport: fallback(serverRpcs.map((u) => http(u, { retryCount: 2, retryDelay: 600 }))),
+});
 
 export function requireDeployed() {
   if (!config.registry || !config.router || !config.automation) {
