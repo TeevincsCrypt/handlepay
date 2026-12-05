@@ -21,4 +21,5 @@
 - `music.py`: an original background bed synthesized with numpy. No third-party music is used.
 - `mix.sh`: lowers the music under the voice with sidechain compression, normalizes loudness to −16 LUFS and burns in the captions.
 
-Note: DoraHacks asks for demo videos under 3 minutes, so a short cut may be needed for the submission.
+## Short cut (2:16)
+`handlepay-demo-short.mp4` is a 2:16 version of the same demo for DoraHacks, which asks for under 3 minutes, and for X, whose standard upload limit is 2:20. It covers the same five steps with tighter narration. Its source files are in `source/short/`.
