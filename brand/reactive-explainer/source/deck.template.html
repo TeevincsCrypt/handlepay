@@ -1,0 +1,228 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Geist;src:url('file:///home/user/handlepay/web/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:Mono;src:url('file:///home/user/handlepay/web/node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');font-weight:100 900}
+:root{--ink:#17134a;--ink2:#2d2869;--muted:#6a6890;--accent:#5b4ff0;--soft:#ece9ff;--line:#e3e1f4;--ok:#1f9d63;--okbg:#e6f7ee;--bad:#d64545;--badbg:#fdecec;--base:#0052ff;--basebg:#e8efff}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:Geist,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;
+ background:radial-gradient(1100px 700px at 100% 0%,#dcd6ff 0%,rgba(220,214,255,0) 70%),radial-gradient(900px 600px at 0% 100%,#ece9ff 0%,rgba(236,233,255,0) 70%),linear-gradient(160deg,#fbfaff,#efecff)}
+.mono{font-family:Mono,monospace}
+.chrome{position:absolute;left:110px;right:110px;top:52px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.lock{display:flex;align-items:center;gap:14px;font-weight:700;font-size:28px;letter-spacing:-.4px}
+.lock svg{height:44px;width:auto}.lock .x{color:var(--muted);font-weight:500}.lock .r{color:var(--accent)}
+.ctr{font-weight:600;font-size:21px;color:var(--muted);display:flex;gap:14px;align-items:center}
+.ctr b{background:#fff;border:2px solid var(--line);color:var(--ink);padding:8px 16px;border-radius:999px;font-weight:700}
+.bar{position:absolute;left:0;bottom:0;height:7px;background:var(--accent);z-index:5}
+.slide{position:absolute;inset:0;display:none}
+.head{position:absolute;left:110px;top:150px;right:110px}
+.kick{display:inline-block;font-weight:700;font-size:20px;letter-spacing:1.6px;color:#fff;background:var(--accent);padding:9px 18px;border-radius:999px}
+h2{font-size:62px;line-height:1.05;letter-spacing:-2px;font-weight:700;margin-top:20px}
+h2 em{font-style:normal;color:var(--accent)}
+.area{position:absolute;left:110px;right:110px;top:350px;height:560px}
+.card{background:#fff;border:2px solid var(--line);border-radius:24px;box-shadow:0 26px 60px -28px rgba(40,30,130,.35)}
+.chain{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:1.2px;padding:7px 14px;border-radius:999px}
+.chain.base{background:var(--basebg);color:var(--base)}.chain.rn{background:var(--soft);color:var(--accent)}
+.chain i{width:10px;height:10px;border-radius:50%;background:currentColor;display:inline-block}
+.ttl{font-weight:700;font-size:30px;letter-spacing:-.6px}
+.sub{color:var(--muted);font-size:22px;font-weight:500;margin-top:6px;line-height:1.35}
+.pill{display:inline-flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:12px 22px;font-weight:600;font-size:23px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.chk{display:flex;align-items:center;gap:16px;font-size:25px;font-weight:600;padding:14px 0}
+.chk .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:21px;font-weight:800;flex:none}
+.ic.y{background:var(--okbg);color:var(--ok)}.ic.n{background:var(--badbg);color:var(--bad)}.ic.a{background:var(--soft);color:var(--accent)}
+.code{font-family:Mono,monospace;font-size:20px;background:#17134a;color:#e9e6ff;border-radius:18px;padding:22px 26px;line-height:1.6}
+.code .k{color:#a59dff}.code .s{color:#7ee2b8}.code .c{color:#8f8bb8}
+.b{will-change:transform,opacity,filter}
+table{border-collapse:collapse;width:100%;font-size:23px}
+th{font-size:16px;letter-spacing:1.4px;color:var(--muted);text-align:left;padding:18px 22px;border-bottom:2px solid var(--line);font-weight:700}
+td{padding:22px;border-bottom:2px solid var(--line);font-weight:600}
+td.mono{font-size:20px}
+.tag{display:inline-block;padding:6px 14px;border-radius:999px;font-size:18px;font-weight:700}
+.tag.g{background:var(--okbg);color:var(--ok)}.tag.p{background:var(--soft);color:var(--accent)}
+.arrowlbl{position:absolute;font-weight:700;font-size:19px;letter-spacing:1.3px;color:var(--accent);background:#fff;border:2px solid var(--line);padding:6px 14px;border-radius:999px}
+.hash{font-family:Mono,monospace;font-size:21px;color:var(--ink2)}
+.step{flex:1;padding:22px 24px}
+.step small{display:block;font-weight:700;font-size:16px;letter-spacing:1.4px;color:var(--accent);margin-bottom:10px}
+.big{font-size:96px;font-weight:700;letter-spacing:-3.5px;line-height:1}
+</style></head><body>
+<div class="chrome"><div class="lock">__LOGO__<span>HandlePay</span><span class="x">×</span><span class="r">Reactive Network</span></div>
+<div class="ctr">Reactive's role in HandlePay <b id="ctr">01 / 11</b></div></div>
+<div class="bar" id="bar"></div>
+
+<!-- 1 TITLE -->
+<section class="slide" data-id="title"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:90px">
+ <div class="b" data-l="0" style="margin-bottom:34px">__LOGO_BIG__</div>
+ <div class="b" data-l="0" data-d="0.2" class="b" style="font-size:96px;font-weight:700;letter-spacing:-3.5px;line-height:1.02">How <span style="color:var(--accent)">Reactive Network</span><br>powers HandlePay</div>
+ <div class="b" data-l="1" style="display:flex;gap:16px;margin-top:46px">
+  <span class="pill b" data-l="1" data-d="1.9"><span class="ok">1</span> Listener</span><span class="pill b" data-l="1" data-d="2.1"><span class="ok">2</span> Memory</span>
+  <span class="pill b" data-l="1" data-d="2.3"><span class="ok">3</span> Decision maker</span><span class="pill b" data-l="1" data-d="2.5"><span class="ok">4</span> Clock</span><span class="pill b" data-l="1" data-d="2.7"><span class="ok">5</span> Messenger</span></div>
+</div></section>
+
+<!-- 2 PROBLEM -->
+<section class="slide" data-id="problem"><div class="head"><span class="kick b" data-l="0">THE PROBLEM</span><h2 class="b" data-l="0" data-d="0.15">Smart contracts can't <em>wake themselves up.</em></h2></div>
+<div class="area" style="display:flex;gap:40px;align-items:center">
+ <div class="card b" data-l="0" data-d="0.8" style="flex:1;padding:34px"><span class="chain base"><i></i>BASE</span><div class="ttl" style="margin-top:18px">Your contract</div><div class="sub">Holds the rules. Does nothing until someone calls it.</div><div style="font-size:64px;margin-top:22px">💤</div></div>
+ <div class="b" data-l="0" data-d="2.2" style="text-align:center;flex:.7"><div style="font-size:30px;font-weight:700">Who calls it?</div><div class="sub">when a payment lands<br>or when it's time</div><div style="font-size:54px;color:var(--accent);margin-top:12px">←</div></div>
+ <div class="card b" data-l="1" style="flex:1;padding:34px;position:relative"><span class="chain" style="background:#f3f2f8;color:var(--muted)"><i></i>OFF-CHAIN</span><div class="ttl" style="margin-top:18px">A bot or keeper</div><div class="sub">Runs on a server, holds private keys, can go down.</div><div style="font-size:64px;margin-top:22px">🤖🔑</div>
+  <div class="b" data-l="1" data-d="2.4" style="position:absolute;inset:0;border-radius:22px;background:rgba(253,236,236,.86);display:flex;align-items:center;justify-content:center"><span class="pill" style="border-color:#f5c2c2;color:var(--bad);font-size:28px">✕ HandlePay has none</span></div></div>
+</div></section>
+
+<!-- 3 ARCH -->
+<section class="slide" data-id="arch"><div class="head"><span class="kick b" data-l="0">ARCHITECTURE</span><h2 class="b" data-l="0" data-d="0.15">Two networks. <em>One loop.</em></h2></div>
+<div class="area">
+ <div class="card b" data-l="1" style="position:absolute;left:0;top:0;width:640px;height:520px;padding:32px"><span class="chain base"><i></i>BASE MAINNET</span>
+  <div style="margin-top:26px;display:flex;flex-direction:column;gap:16px">
+   <div class="card b" data-l="1" data-d="0.9" style="padding:18px 22px;box-shadow:none"><div class="ttl" style="font-size:25px">HandlePayRouter</div><div class="sub" style="font-size:19px">Moves payments · emits PaymentSent</div></div>
+   <div class="card b" data-l="1" data-d="2.1" style="padding:18px 22px;box-shadow:none"><div class="ttl" style="font-size:25px">HandlePayAutomation</div><div class="sub" style="font-size:19px">Pays out your rules · emits RuleSync</div></div>
+   <div class="card b" data-l="1" data-d="3.0" style="padding:18px 22px;box-shadow:none"><div class="ttl" style="font-size:25px">HandleRegistry</div><div class="sub" style="font-size:19px">Verified handle → wallet</div></div></div></div>
+ <div class="card b" data-l="2" style="position:absolute;right:0;top:90px;width:560px;height:340px;padding:32px;border-color:#cfc9ff"><span class="chain rn"><i></i>REACTIVE MAINNET</span>
+  <div class="ttl" style="margin-top:26px;font-size:34px">HandlePayReactive</div><div class="sub">Listens to Base, decides, and calls back.</div>
+  <div class="mono" style="margin-top:22px;font-size:19px;color:var(--muted)">0x0dD9…96B9</div></div>
+ <svg style="position:absolute;left:0;top:0;width:1700px;height:560px;overflow:visible" viewBox="0 0 1700 560">
+  <path id="w1" class="wire" data-l="2" data-d="0.6" d="M 645 150 C 820 150, 900 170, 1135 170" fill="none" stroke="#5b4ff0" stroke-width="4" stroke-linecap="round"/>
+  <path id="w2" class="wire" data-l="2" data-d="1.6" d="M 1135 360 C 900 380, 820 330, 645 330" fill="none" stroke="#5b4ff0" stroke-width="4" stroke-linecap="round" stroke-dasharray="0"/>
+  <circle class="pk" data-path="w1" data-l="2" data-d="1.3" r="9" fill="#5b4ff0"/><circle class="pk" data-path="w1" data-l="2" data-d="1.3" data-ph="0.5" r="9" fill="#5b4ff0"/>
+  <circle class="pk" data-path="w2" data-l="2" data-d="2.3" r="9" fill="#1f9d63"/><circle class="pk" data-path="w2" data-l="2" data-d="2.3" data-ph="0.5" r="9" fill="#1f9d63"/>
+ </svg>
+ <div class="arrowlbl b" data-l="2" data-d="0.9" style="left:800px;top:110px">EVENTS →</div>
+ <div class="arrowlbl b" data-l="2" data-d="1.9" style="left:780px;top:372px">← CALLBACKS</div>
+</div></section>
+
+<!-- 4 LISTENER -->
+<section class="slide" data-id="listen"><div class="head"><span class="kick b" data-l="0">ROLE 1 · THE LISTENER</span><h2 class="b" data-l="0" data-d="0.15">It <em>subscribes</em> to events on Base.</h2></div>
+<div class="area">
+ <div class="card b" data-l="1" style="position:absolute;left:0;top:10px;width:820px;padding:26px 30px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="chain base"><i></i>BASE · HandlePayRouter</span><span class="tag p">every payment</span></div>
+  <div class="mono" style="font-size:25px;margin-top:18px;font-weight:600">PaymentSent<span style="color:var(--muted);font-weight:400">(paymentId, from, to, token, amount, …)</span></div></div>
+ <div class="card b" data-l="2" style="position:absolute;left:0;top:200px;width:820px;padding:26px 30px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="chain base"><i></i>BASE · HandlePayAutomation</span><span class="tag p">every rule change</span></div>
+  <div class="mono" style="font-size:25px;margin-top:18px;font-weight:600">RuleSync<span style="color:var(--muted);font-weight:400">(ruleId, owner, kind, status, …)</span></div>
+  <div style="display:flex;gap:10px;margin-top:16px"><span class="tag g">created</span><span class="tag g">paused</span><span class="tag g">cancelled</span><span class="tag g">ran</span></div></div>
+ <div class="card b" data-l="1" data-d="0.6" style="position:absolute;right:0;top:60px;width:520px;padding:30px;border-color:#cfc9ff"><span class="chain rn"><i></i>REACTIVE</span><div class="ttl" style="margin-top:18px">HandlePayReactive</div><div class="sub">react(log) runs for every matching event</div></div>
+ <div class="code b" data-l="2" data-d="1.2" style="position:absolute;right:0;top:330px;width:520px;font-size:18px"><span class="c">// in the constructor</span><br><span class="k">SYSTEM</span>.subscribe(<span class="s">8453</span>, router,<br>&nbsp;&nbsp;PAYMENT_SENT_TOPIC, …)</div>
+ <svg style="position:absolute;left:0;top:0;width:1700px;height:560px;overflow:visible" viewBox="0 0 1700 560">
+  <path id="w3" class="wire" data-l="1" data-d="0.9" d="M 825 80 C 1000 80, 1000 150, 1175 150" fill="none" stroke="#5b4ff0" stroke-width="4"/>
+  <path id="w4" class="wire" data-l="2" data-d="0.4" d="M 825 280 C 1000 280, 1000 175, 1175 175" fill="none" stroke="#5b4ff0" stroke-width="4"/>
+  <circle class="pk" data-path="w3" data-l="1" data-d="1.6" r="8" fill="#5b4ff0"/><circle class="pk" data-path="w4" data-l="2" data-d="1.1" r="8" fill="#5b4ff0"/>
+ </svg></div></section>
+
+<!-- 5 MEMORY -->
+<section class="slide" data-id="memory"><div class="head"><span class="kick b" data-l="0">ROLE 2 · THE MEMORY</span><h2 class="b" data-l="0" data-d="0.15">It keeps a <em>mirror</em> of every rule.</h2></div>
+<div class="area">
+ <div class="b" data-l="1" style="display:flex;gap:14px;align-items:center;margin-bottom:22px"><span class="pill" style="font-size:21px">Reactive can't read Base state</span><span style="font-size:30px;color:var(--accent);font-weight:700">→</span><span class="pill" style="font-size:21px;border-color:#cfc9ff;color:var(--accent)">so RuleSync keeps a copy on Reactive</span></div>
+ <div class="card b" data-l="2" style="padding:6px 12px">
+ <table><tr><th>EXAMPLE</th><th>OWNER</th><th>TYPE</th><th>STATUS</th><th>TRIGGER</th><th>NEXT DUE</th></tr>
+ <tr class="b" data-l="2" data-d="0.5"><td>Split</td><td>your wallet</td><td><span class="tag p">Split</span></td><td><span class="tag g">Active</span></td><td>min. amount</td><td style="color:var(--muted)">on payment</td></tr>
+ <tr class="b" data-l="2" data-d="1.3"><td>Schedule</td><td>your wallet</td><td><span class="tag p">Scheduled</span></td><td><span class="tag g">Active</span></td><td style="color:var(--muted)">—</td><td>next run time</td></tr>
+ </table></div>
+ <div class="sub b" data-l="2" data-d="2.4" style="margin-top:20px">Stored in <span class="mono" style="color:var(--ink)">rules[ruleId]</span> on HandlePayReactive · updated by every RuleSync event</div>
+</div></section>
+
+<!-- 6 BRAIN -->
+<section class="slide" data-id="brain"><div class="head"><span class="kick b" data-l="0">ROLE 3 · THE DECISION MAKER</span><h2 class="b" data-l="0" data-d="0.15"><span class="mono" style="font-size:56px">react()</span> decides <em>if a rule runs.</em></h2></div>
+<div class="area" style="display:flex;gap:34px">
+ <div class="card b" data-l="1" style="width:430px;padding:30px;align-self:flex-start"><span class="chain base"><i></i>INCOMING EVENT</span><div class="ttl" style="margin-top:18px">PaymentSent</div><div class="sub">USDC → @yourhandle</div></div>
+ <div class="card b" data-l="1" data-d="0.8" style="flex:1;padding:22px 30px;align-self:flex-start">
+  <div class="chk b" data-l="1" data-d="1.8"><span class="ic y">✓</span>Recipient has an <b>active split</b> rule</div>
+  <div class="chk b" data-l="1" data-d="3.0"><span class="ic y">✓</span>Same token (USDC)</div>
+  <div class="chk b" data-l="1" data-d="4.2"><span class="ic y">✓</span>Amount ≥ the split's trigger</div></div>
+ <div style="width:440px;display:flex;flex-direction:column;gap:18px">
+  <div class="card b" data-l="2" style="padding:24px;border-color:#b9e6cd;background:#f5fcf8"><div class="chk" style="padding:0"><span class="ic y">✓</span>Match</div><div class="mono" style="font-size:19px;margin-top:12px">requestCallback →<br>executeSplit(ruleId)</div></div>
+  <div class="card b" data-l="2" data-d="1.5" style="padding:24px"><div class="chk" style="padding:0;color:var(--muted)"><span class="ic" style="background:#f3f2f8;color:var(--muted)">–</span>No match</div><div class="sub" style="margin-top:8px">No callback. Nothing happens.</div></div></div>
+</div></section>
+
+<!-- 7 CLOCK -->
+<section class="slide" data-id="clock"><div class="head"><span class="kick b" data-l="0">ROLE 4 · THE CLOCK</span><h2 class="b" data-l="0" data-d="0.15"><em>Reactive Cron</em> runs scheduled payments.</h2></div>
+<div class="area" style="display:flex;gap:60px;align-items:center">
+ <div class="b" data-l="1" style="width:420px;text-align:center">
+  <div style="position:relative;width:340px;height:340px;margin:0 auto;border-radius:50%;background:#fff;border:3px solid var(--line);box-shadow:0 26px 60px -28px rgba(40,30,130,.35)">
+   <div id="hand" style="position:absolute;left:167px;top:40px;width:6px;height:130px;background:var(--accent);border-radius:3px;transform-origin:3px 130px"></div>
+   <div style="position:absolute;left:156px;top:156px;width:28px;height:28px;border-radius:50%;background:var(--ink)"></div>
+   <div id="tickring" style="position:absolute;inset:-14px;border-radius:50%;border:6px solid var(--accent);opacity:0"></div></div>
+  <div style="margin-top:26px;font-size:26px;font-weight:700">Cron tick <span id="tickn" class="mono" style="color:var(--accent)">#1</span></div>
+  <div class="sub">every 100 blocks · about once a minute</div></div>
+ <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+  <div class="card b" data-l="2" style="padding:22px 28px"><div class="chk" style="padding:0"><span class="ic a">1</span>Scan scheduled rules in the mirror</div></div>
+  <div class="card b" data-l="2" data-d="1.0" style="padding:22px 28px"><div class="chk" style="padding:0"><span class="ic a">2</span>Due? <span class="mono" style="font-size:21px;color:var(--muted)">nextExecution ≤ now</span></div></div>
+  <div class="card b" data-l="2" data-d="2.0" style="padding:22px 28px"><div class="chk" style="padding:0"><span class="ic a">3</span>Batch the due rule IDs</div></div>
+  <div class="card b" data-l="2" data-d="3.0" style="padding:22px 28px;border-color:#b9e6cd;background:#f5fcf8"><div class="chk" style="padding:0"><span class="ic y">✓</span>One callback → <span class="mono" style="font-size:21px">executeScheduled(owner, ids)</span></div></div>
+ </div></div></section>
+
+<!-- 8 MESSENGER -->
+<section class="slide" data-id="msg"><div class="head"><span class="kick b" data-l="0">ROLE 5 · THE MESSENGER</span><h2 class="b" data-l="0" data-d="0.15"><em>Authenticated</em> callbacks into Base.</h2></div>
+<div class="area">
+ <div style="display:flex;gap:26px;align-items:center">
+  <div class="card b" data-l="1" style="flex:1;padding:26px"><span class="chain rn"><i></i>REACTIVE</span><div class="ttl" style="margin-top:14px;font-size:26px">HandlePayReactive</div><div class="mono sub" style="font-size:18px">0x0dD9…96B9</div></div>
+  <div class="b" data-l="1" data-d="0.8" style="font-size:40px;color:var(--accent);font-weight:700">→</div>
+  <div class="card b" data-l="1" data-d="1.2" style="flex:1;padding:26px"><span class="chain base"><i></i>BASE</span><div class="ttl" style="margin-top:14px;font-size:26px">Callback proxy</div><div class="mono sub" style="font-size:18px">0xCc78…a068 · official</div></div>
+  <div class="b" data-l="1" data-d="2.0" style="font-size:40px;color:var(--accent);font-weight:700">→</div>
+  <div class="card b" data-l="1" data-d="2.4" style="flex:1;padding:26px"><span class="chain base"><i></i>BASE</span><div class="ttl" style="margin-top:14px;font-size:26px">HandlePayAutomation</div><div class="mono sub" style="font-size:18px">executeSplit · executeScheduled</div></div></div>
+ <div style="display:flex;gap:26px;margin-top:34px">
+  <div class="card b" data-l="2" style="flex:1;padding:24px 28px"><div class="chk" style="padding:0"><span class="ic y">✓</span><div><span class="mono" style="font-size:21px">onlyServiceProvider</span><div class="sub" style="font-size:19px;margin-top:2px">sender is Reactive's callback proxy</div></div></div></div>
+  <div class="card b" data-l="2" data-d="1.4" style="flex:1;padding:24px 28px"><div class="chk" style="padding:0"><span class="ic y">✓</span><div><span class="mono" style="font-size:21px">onlyCallbackSender</span><div class="sub" style="font-size:19px;margin-top:2px">on behalf of our reactive contract</div></div></div></div>
+  <div class="card b" data-l="2" data-d="3.4" style="flex:1;padding:24px 28px;border-color:#f5c2c2;background:#fffafa"><div class="chk" style="padding:0"><span class="ic n">✕</span><div>Anyone else<div class="sub" style="font-size:19px;margin-top:2px">transaction reverts</div></div></div></div></div>
+</div></section>
+
+<!-- 9 RULE -->
+<section class="slide" data-id="rule"><div class="head"><span class="kick b" data-l="0">THE DESIGN RULE</span></div>
+<div class="area" style="top:230px;height:680px">
+ <div style="display:flex;gap:30px">
+  <div class="card b" data-l="0" data-d="2.0" style="flex:1;padding:34px 40px;border-color:#cfc9ff"><span class="chain rn"><i></i>REACTIVE</span><div class="big" style="margin-top:18px;font-size:76px">decides <span style="color:var(--accent)">when.</span></div></div>
+  <div class="card b" data-l="0" data-d="3.2" style="flex:1;padding:34px 40px"><span class="chain base"><i></i>BASE</span><div class="big" style="margin-top:18px;font-size:76px">decides <span style="color:var(--base)">whether.</span></div></div></div>
+ <div class="card b" data-l="1" style="margin-top:28px;padding:22px 34px;display:flex;flex-wrap:wrap;gap:8px 40px;align-items:center">
+  <div class="chk b" data-l="1" data-d="1.4"><span class="ic y">✓</span>Rule active</div><div class="chk b" data-l="1" data-d="1.8"><span class="ic y">✓</span>Per-run cap</div>
+  <div class="chk b" data-l="1" data-d="2.2"><span class="ic y">✓</span>Lifetime cap</div><div class="chk b" data-l="1" data-d="2.6"><span class="ic y">✓</span>Allowance</div><div class="chk b" data-l="1" data-d="3.0"><span class="ic y">✓</span>Balance</div>
+  <div class="b" data-l="1" data-d="4.4" style="margin-left:auto"><span class="pill" style="border-color:#f5c2c2;color:var(--bad);font-size:21px">Any fail → ExecutionFailed, nothing paid</span></div></div>
+</div></section>
+
+<!-- 10 PROOF -->
+<section class="slide" data-id="proof"><div class="head"><span class="kick b" data-l="0">LIVE ON MAINNET</span><h2 class="b" data-l="0" data-d="0.15">Real transactions, <em>end to end.</em></h2></div>
+<div class="area">
+ <div class="b" data-l="1" style="font-weight:700;font-size:20px;letter-spacing:1.4px;color:var(--muted);margin-bottom:12px">AUTOMATIC SPLIT</div>
+ <div style="display:flex;gap:18px;align-items:stretch">
+  <div class="card step b" data-l="1" data-d="0.2"><small>1 · ORIGIN · BASE</small><div class="ttl" style="font-size:24px">PaymentSent</div><div class="hash">0xa929…3d2c</div></div>
+  <div class="b" data-l="1" data-d="1.4" style="align-self:center;font-size:34px;color:var(--accent);font-weight:700">→</div>
+  <div class="card step b" data-l="1" data-d="1.6" style="border-color:#cfc9ff"><small>2 · REACTIVE</small><div class="ttl" style="font-size:24px">react() → callback</div><div class="hash">0xafc2…f715</div></div>
+  <div class="b" data-l="1" data-d="2.8" style="align-self:center;font-size:34px;color:var(--accent);font-weight:700">→</div>
+  <div class="card step b" data-l="1" data-d="3.0" style="border-color:#b9e6cd;background:#f5fcf8"><small style="color:var(--ok)">3 · CALLBACK · BASE</small><div class="ttl" style="font-size:24px">20% → savings wallet</div><div class="hash">0x18dd…4ff6</div></div></div>
+ <div class="b" data-l="2" style="font-weight:700;font-size:20px;letter-spacing:1.4px;color:var(--muted);margin:30px 0 12px">SCHEDULED PAYMENT · REACTIVE CRON</div>
+ <div style="display:flex;gap:18px">
+  <div class="card step b" data-l="2" data-d="0.4"><small>RUN 1 / 2</small><div class="ttl" style="font-size:24px">Cron tick → callback</div><div class="hash">0xa1e1…f9ea</div></div>
+  <div class="card step b" data-l="2" data-d="1.0"><small>RUN 2 / 2</small><div class="ttl" style="font-size:24px">Cron tick → callback</div><div class="hash">0xa05a…ecc2</div></div>
+  <div class="card step b" data-l="2" data-d="2.6" style="background:var(--ink);border-color:var(--ink);color:#fff"><small style="color:#b8b2ff">RESULT</small><div class="ttl" style="font-size:30px">3 callbacks · 0 failed</div><div class="sub" style="color:#cfcbef;font-size:19px">reactscan.net · 0x0dD9…96B9</div></div></div>
+</div></section>
+
+<!-- 11 OUTRO -->
+<section class="slide" data-id="outro"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:110px">
+ <div style="display:flex;gap:24px;font-size:66px;font-weight:700;letter-spacing:-2px"><span class="b" data-l="0">No bots.</span><span class="b" data-l="0" data-d="0.7">No keepers.</span><span class="b" data-l="0" data-d="1.4">No keys held.</span></div>
+ <div class="b big" data-l="0" data-d="2.6" style="margin-top:22px;color:var(--accent);font-size:104px">Just Reactive Network.</div>
+ <div class="b" data-l="1" style="margin-top:50px;background:var(--accent);color:#fff;font-weight:700;font-size:36px;padding:22px 42px;border-radius:999px;box-shadow:0 20px 40px -14px rgba(91,79,240,.6)">Try it → usehandlepay.vercel.app</div>
+ <div class="b sub" data-l="1" data-d="0.6" style="margin-top:22px">Reactive contract: <span class="mono" style="color:var(--ink)">reactscan.net/address/0x0dD97a8C7Dc1F143f682BD5c306BF00efc9396B9</span></div>
+</div></section>
+
+<script>
+const TL=__TL__;
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=p=>1-Math.pow(1-p,3);
+const slides=$$('.slide');
+const paths={};
+function lineT(sl,el){const l=+(el.dataset.l||0),d=+(el.dataset.d||0);const L=sl.lines[Math.min(l,sl.lines.length-1)];return L.t+d;}
+function render(t){
+ document.getElementById('bar').style.width=(100*t/TL.total)+'%';
+ let cur=0;TL.slides.forEach((s,i)=>{if(t>=s.start)cur=i});
+ document.getElementById('ctr').textContent=String(cur+1).padStart(2,'0')+' / '+String(TL.slides.length).padStart(2,'0');
+ slides.forEach((el,i)=>{const s=TL.slides[i];
+  const a=i===0?1:clamp((t-s.start)/0.45),b=i===slides.length-1?1:clamp((s.end-t)/0.35);const o=Math.min(a,b);
+  if(t<s.start-0.01||t>s.end+0.01||o<=0){el.style.display='none';return}
+  el.style.display='block';el.style.opacity=o;el.style.transform=`translateY(${(1-ease(a))*24}px)`;
+  $$('.b',el).forEach(e=>{const p=ease(clamp((t-lineT(s,e))/0.55));e.style.opacity=p;e.style.transform=`translateY(${(1-p)*22}px)`;e.style.filter=p<1?`blur(${(1-p)*8}px)`:'none'});
+  $$('.wire',el).forEach(w=>{const L=w.getTotalLength();const p=ease(clamp((t-lineT(s,w))/0.8));w.style.strokeDasharray=L;w.style.strokeDashoffset=L*(1-p)});
+  $$('.pk',el).forEach(c=>{const w=document.getElementById(c.dataset.path);const L=w.getTotalLength();const t0=lineT(s,c);
+   if(t<t0){c.style.opacity=0;return}const f=(((t-t0)*0.55+(+(c.dataset.ph||0)))%1);const pt=w.getPointAtLength(f*L);
+   c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.style.opacity=Math.min(1,(t-t0)/0.3)*Math.sin(Math.PI*f)**0.4});
+  if(s.id==='clock'){const lt=t-s.lines[0].t;const per=1.6;document.getElementById('hand').style.transform=`rotate(${(lt/per)*360}deg)`;
+   const k=Math.max(0,Math.floor(lt/per));document.getElementById('tickn').textContent='#'+(1+k);
+   const ph=(lt/per)-Math.floor(lt/per);const r=document.getElementById('tickring');r.style.opacity=lt>0?(1-ph)*0.6:0;r.style.transform=`scale(${1+ph*0.12})`;}
+ });
+}
+window.render=render;render(0);
+</script></body></html>

@@ -1,0 +1,36 @@
+SLIDES = [
+ ("title", ["HandlePay lets you pay anyone by their social handle, and automate your payments.",
+            "But who runs those automations? Reactive Network. Here are its five roles."]),
+ ("problem", ["Smart contracts can't act on their own. Something has to notice a payment, or the time, and call it.",
+              "Usually, that's an off-chain bot holding private keys. HandlePay doesn't have one."]),
+ ("arch", ["HandlePay runs across two networks.",
+           "On Base, the Router moves payments, and the Automation contract pays out your rules.",
+           "On Reactive Network, our reactive contract listens to Base, and calls back into it."]),
+ ("listen", ["Role one: the listener.",
+             "HandlePayReactive subscribes to two events on Base: PaymentSent, for every HandlePay payment,",
+             "and RuleSync, whenever a rule is created, paused, cancelled or run."]),
+ ("memory", ["Role two: the memory.",
+             "A reactive contract can't read Base directly, so RuleSync keeps a small mirror of every rule:",
+             "its owner, type, status, trigger amount, and when the next payment is due."]),
+ ("brain", ["Role three: the decision maker.",
+            "When a payment arrives, react checks the mirror: does the recipient have an active split, and is the amount above its trigger?",
+            "If yes, it requests a callback. If not, it does nothing."]),
+ ("clock", ["Role four: the clock.",
+            "For schedules, it subscribes to Reactive Cron, which ticks every hundred blocks, about once a minute.",
+            "Each tick, it collects the payments that are due and sends one batched callback to Base."]),
+ ("msg", ["Role five: the messenger.",
+          "Reactive delivers each callback through its official callback proxy on Base.",
+          "Our Automation contract only accepts calls from that proxy, sent on behalf of our reactive contract. Everything else is rejected."]),
+ ("rule", ["One design rule ties it together. Reactive decides when. Base decides whether.",
+           "Before moving money, the Automation contract re-checks the rule, caps, allowance and balance. If anything fails, nothing is paid."]),
+ ("proof", ["And it's live on mainnet.",
+            "A friend paid my handle on Base. Reactive caught it, and a callback paid 20% to my savings.",
+            "Then Reactive Cron ran a scheduled payment, twice. Three callbacks, zero failures."]),
+ ("outro", ["No bots. No keepers. No one holding your keys. Just Reactive Network.",
+            "Try HandlePay at usehandlepay.vercel.app."]),
+]
+def speech(t):
+    for a,b in [("usehandlepay.vercel.app","use handle pay dot vercel dot app"),("HandlePayReactive","Handle Pay Reactive"),
+                ("PaymentSent","Payment Sent"),("RuleSync","Rule Sync"),("20%","twenty percent"),("USDC","U S D C")]:
+        t=t.replace(a,b)
+    return t
